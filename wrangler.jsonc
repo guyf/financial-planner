@@ -20,7 +20,7 @@
       "binding": "DB",
       "database_name": "financial-planner",
       // Not a secret. If you fork this repo, replace it with your own database's ID.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "cbc72b31-7910-4bce-a851-dba0bfd36309",
       "migrations_dir": "migrations"
     }
   ]
