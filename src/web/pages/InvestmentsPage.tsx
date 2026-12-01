@@ -3,6 +3,7 @@ import { NetWorthTable } from '../components/dashboard/NetWorthTable.tsx'
 import { PerformanceCharts } from '../components/investments/PerformanceCharts.tsx'
 import { Statements } from '../components/investments/Statements.tsx'
 import { TaxYearTables } from '../components/investments/TaxYearTables.tsx'
+import { Upload } from '../components/investments/Upload.tsx'
 import { Tabs } from '../components/Tabs.tsx'
 import { Message } from '../components/ui.tsx'
 import { useInvestments } from '../lib/api.ts'
@@ -23,6 +24,7 @@ export default function InvestmentsPage() {
       <div className="border-b border-gray-200">
         <Tabs tabs={[...TABS]} value={tab} onChange={setTab} />
       </div>
+      <Upload />
       {data.statements.length === 0 && <Message>No investment statements yet.</Message>}
       {data.statements.length > 0 && tab === 'summary' && (
         <>

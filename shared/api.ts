@@ -100,6 +100,44 @@ export interface InvestmentsResponse {
   managerNames: Record<string, string>
 }
 
+const figure = z.number().min(-1e10).max(1e10)
+
+export const statementSchema = z.strictObject({
+  accountId: z.string().min(1).max(60),
+  quarterEnd: z.iso.date(),
+  openingValue: figure,
+  closingValue: figure,
+  netContributions: figure,
+  realisedGains: figure,
+  unrealisedGains: figure,
+  incomeReceived: figure,
+  fees: figure,
+  twrPct: z.number().min(-1000).max(1000),
+})
+
+export const newAccountSchema = z.strictObject({
+  id: z.string().min(1).max(60),
+  name: z.string().trim().min(1).max(100),
+  manager: z.string().min(1).max(60),
+  wrapper: z.enum(['isa', 'sipp', 'gia', 'bond', 'jisa']),
+})
+
+export const saveStatementsSchema = z.strictObject({
+  accounts: z.array(newAccountSchema).max(50),
+  statements: z.array(statementSchema).min(1).max(200),
+})
+export type SaveStatements = z.infer<typeof saveStatementsSchema>
+export type ParsedStatementInput = z.infer<typeof statementSchema>
+
+export interface StatementPreview {
+  manager: string
+  statements: (ParsedStatementInput & {
+    /** Null for an account not seen before. */
+    accountName: string | null
+    alreadyHeld: boolean
+  })[]
+}
+
 export interface DashboardResponse {
   year: number
   monthsElapsed: number

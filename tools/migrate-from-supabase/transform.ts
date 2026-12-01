@@ -1,6 +1,6 @@
 // Turns an export of the old database into rows for the new schema. No files or network.
 import { z } from 'zod'
-import { forecastAssumptionsSchema, householdSchema, managerNamesSchema } from '../../shared/settings.ts'
+import { forecastAssumptionsSchema, householdSchema, managerNamesSchema, statementAliasesSchema } from '../../shared/settings.ts'
 import type { Row } from './lib.ts'
 
 /** What the old code held as constants. Yours is private, so keep it outside the repository. */
@@ -22,6 +22,7 @@ export const importConfigSchema = z.strictObject({
   investmentAccounts: z.record(z.string(), z.enum(['isa', 'sipp', 'gia', 'bond', 'jisa'])),
   accountOrder: z.array(z.string()),
   managerNames: managerNamesSchema,
+  statementAliases: statementAliasesSchema.optional(),
   household: householdSchema,
   forecastAssumptions: forecastAssumptionsSchema,
 })
@@ -220,6 +221,7 @@ export function transform(source: ExportTables, config: ImportConfig, importedAt
     setting('household', config.household),
     setting('forecast_assumptions', config.forecastAssumptions),
     setting('investment_managers', config.managerNames),
+    ...(config.statementAliases ? [setting('statement_aliases', config.statementAliases)] : []),
     ...(oldSettings.has('last_recategorise_at')
       ? [setting('last_recategorise_at', oldSettings.get('last_recategorise_at'))]
       : []),

@@ -1,4 +1,4 @@
-import type { EventChanges, NewEvent } from '../../shared/api.ts'
+import type { EventChanges, NewEvent, SaveStatements } from '../../shared/api.ts'
 
 const now = () => new Date().toISOString()
 const changed = (result: D1Result) => result.meta.changes > 0
@@ -68,4 +68,38 @@ export async function changeEvent(db: D1Database, id: string, changes: EventChan
 
 export async function deleteEvent(db: D1Database, id: string) {
   return changed(await db.prepare('delete from planning_events where id = ?').bind(id).run())
+}
+
+const toPence = (pounds: number) => Math.round(pounds * 100)
+
+/** Saves statements all together or not at all. A quarter already held is left as it is. */
+export async function saveStatements(db: D1Database, { accounts, statements }: SaveStatements) {
+  const created = now()
+  const addAccounts = accounts.map((a) =>
+    db
+      .prepare(
+        `insert into investment_accounts (id, name, manager, wrapper, sort_order)
+         values (?, ?, ?, ?, (select coalesce(max(sort_order), 0) + 1 from investment_accounts))
+         on conflict (id) do nothing`,
+      )
+      .bind(a.id, a.name, a.manager, a.wrapper),
+  )
+  const addStatements = statements.map((s) =>
+    db
+      .prepare(
+        `insert into investment_snapshots
+           (id, account_id, quarter_end, opening_value_pence, closing_value_pence, net_contributions_pence,
+            realised_gains_pence, unrealised_gains_pence, income_received_pence, fees_pence, twr_pct, created_at)
+         values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         on conflict (account_id, quarter_end) do nothing`,
+      )
+      .bind(
+        crypto.randomUUID(), s.accountId, s.quarterEnd, toPence(s.openingValue), toPence(s.closingValue),
+        toPence(s.netContributions), toPence(s.realisedGains), toPence(s.unrealisedGains),
+        toPence(s.incomeReceived), toPence(s.fees), s.twrPct, created,
+      ),
+  )
+  const results = await db.batch([...addAccounts, ...addStatements])
+  const inserted = results.slice(addAccounts.length).filter(changed).length
+  return { inserted, alreadyHeld: statements.length - inserted }
 }

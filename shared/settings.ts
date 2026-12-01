@@ -34,5 +34,8 @@ export const forecastAssumptionsSchema = z.strictObject({
 
 export type ForecastAssumptions = z.infer<typeof forecastAssumptionsSchema>
 
+/** For statement layouts that name a portfolio without numbering it: parser ID, then name to account ID. */
+export const statementAliasesSchema = z.record(z.string(), z.record(z.string(), z.string()))
+
 /** Manager keys to the names shown on screen. */
 export const managerNamesSchema = z.record(z.string(), z.string())

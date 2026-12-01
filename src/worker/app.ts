@@ -5,6 +5,7 @@ import { todayInLondon } from './clock'
 import type { AppEnv } from './env'
 import { health } from './routes/health'
 import { plannerRoutes } from './routes/planner'
+import { statementRoutes } from './routes/statements'
 import { isCrossSiteWrite, withSecurityHeaders } from './security'
 
 export type HonoEnv = { Bindings: AppEnv; Variables: { email: string } }
@@ -28,6 +29,7 @@ export function createApp({ isDevBuild, today = todayInLondon }: { isDevBuild: b
 
   app.route('/api/health', health)
   app.route('/api', plannerRoutes(today))
+  app.route('/api/investments/statements', statementRoutes)
   app.all('/api/*', (c) => c.json({ error: 'Not found' }, 404))
   app.all('*', (c) => c.env.ASSETS.fetch(c.req.raw))
 

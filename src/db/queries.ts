@@ -1,5 +1,5 @@
 // Reads rows from D1 in the shapes the core calculations take.
-import { forecastAssumptionsSchema, householdSchema, managerNamesSchema } from '../../shared/settings.ts'
+import { forecastAssumptionsSchema, householdSchema, managerNamesSchema, statementAliasesSchema } from '../../shared/settings.ts'
 import type { InvestmentWrapper } from '../core/forecast/portfolio.ts'
 import type { Snapshot } from '../core/investments/snapshot.ts'
 import type { CategoryType, MonthlyRow, Transaction } from '../core/spend/types.ts'
@@ -120,6 +120,21 @@ export async function enteredTax(db: D1Database) {
     `select tax_year as taxYear, cgt_paid_pence + income_tax_paid_pence as amountPence
      from investment_tax_entries where person = 'Total' order by tax_year`,
   )
+}
+
+export async function statementAliases(db: D1Database) {
+  const value = await setting(db, 'statement_aliases')
+  return value === null ? {} : statementAliasesSchema.parse(value)
+}
+
+export async function accountNames(db: D1Database): Promise<Map<string, string>> {
+  const rows = await all<{ id: string; name: string }>(db, 'select id, name from investment_accounts')
+  return new Map(rows.map((r) => [r.id, r.name]))
+}
+
+export async function statementKeys(db: D1Database): Promise<Set<string>> {
+  const rows = await all<{ key: string }>(db, "select account_id || '|' || quarter_end as key from investment_snapshots")
+  return new Set(rows.map((r) => r.key))
 }
 
 export async function managerNames(db: D1Database): Promise<Record<string, string>> {

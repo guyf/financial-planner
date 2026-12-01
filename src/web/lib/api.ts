@@ -1,27 +1,32 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   DashboardResponse, EventChanges, EventsResponse, ForecastAssumptions, ForecastRequest, ForecastResponse,
-  InvestmentsResponse, NewEvent,
+  InvestmentsResponse, NewEvent, SaveStatements, StatementPreview,
 } from '../../../shared/api.ts'
 
 export class ApiError extends Error {
   readonly status: number
-  constructor(status: number) {
-    super(status === 401 ? 'Your sign-in has expired. Reload the page to sign in again.' : `The request failed (${status}).`)
+  constructor(status: number, detail?: string) {
+    super(status === 401 ? 'Your sign-in has expired. Reload the page to sign in again.' : (detail ?? `The request failed (${status}).`))
     this.status = status
   }
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const isForm = body instanceof FormData
   // An expired Access session answers with a redirect to the sign-in page, which fetch cannot follow.
   const response = await fetch(`/api${path}`, {
     method,
     redirect: 'manual',
-    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: body === undefined || isForm ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   })
   if (response.type === 'opaqueredirect') throw new ApiError(401)
-  if (!response.ok) throw new ApiError(response.status)
+  if (!response.ok) {
+    // A 422 carries a message written to be shown, such as why a statement could not be read.
+    const detail = response.status === 422 ? ((await response.json()) as { error: string }).error : undefined
+    throw new ApiError(response.status, detail)
+  }
   return (response.status === 204 ? undefined : await response.json()) as T
 }
 
@@ -42,13 +47,14 @@ export const useInvestments = () =>
 export const useEvents = () =>
   useQuery({ queryKey: ['events'], queryFn: () => request<EventsResponse>('GET', '/events') })
 
-/** A change that makes the named results out of date. */
-function useChange<T>(send: (input: T) => Promise<unknown>, stale: string[]) {
+/** Marks the named results out of date once a change has been made. */
+function useStaleAfter(keys: string[]) {
   const client = useQueryClient()
-  return useMutation({
-    mutationFn: send,
-    onSettled: () => Promise.all(stale.map((key) => client.invalidateQueries({ queryKey: [key] }))),
-  })
+  return { onSettled: () => Promise.all(keys.map((key) => client.invalidateQueries({ queryKey: [key] }))) }
+}
+
+function useChange<T>(send: (input: T) => Promise<unknown>, stale: string[]) {
+  return useMutation({ mutationFn: send, ...useStaleAfter(stale) })
 }
 
 export const useSetBudget = () =>
@@ -70,3 +76,16 @@ export const useAddEvent = () => useChange((event: NewEvent) => request('POST', 
 export const useChangeEvent = () =>
   useChange(({ id, ...changes }: EventChanges & { id: string }) => request('PATCH', `/events/${id}`, changes), AFTER_EVENT)
 export const useDeleteEvent = () => useChange((id: string) => request('DELETE', `/events/${id}`), AFTER_EVENT)
+
+export function previewStatement(file: File) {
+  const form = new FormData()
+  form.append('file', file)
+  return request<StatementPreview>('POST', '/investments/statements/preview', form)
+}
+
+export const useSaveStatements = () =>
+  useMutation({
+    ...useStaleAfter(['investments', 'dashboard', 'forecast']),
+    mutationFn: (input: SaveStatements) =>
+      request<{ inserted: number; alreadyHeld: number }>('POST', '/investments/statements', input),
+  })

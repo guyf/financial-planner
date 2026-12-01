@@ -2,12 +2,13 @@
 import { applyD1Migrations } from 'cloudflare:test'
 import { env } from 'cloudflare:workers'
 import { beforeAll, describe, expect, it } from 'vitest'
-import type { DashboardResponse, EventsResponse, ForecastResponse, InvestmentsResponse } from '../shared/api'
+import type { DashboardResponse, EventsResponse, ForecastResponse, InvestmentsResponse, StatementPreview } from '../shared/api'
 import { createApp } from '../src/worker/app'
 import { todayInLondon } from '../src/worker/clock'
 import { statements } from '../tools/migrate-from-supabase/sql'
 import { transform } from '../tools/migrate-from-supabase/transform'
 import { at, config, source } from './fixtures/export'
+import { makePdf } from './fixtures/pdf'
 
 const app = createApp({ isDevBuild: true, today: () => '2030-02-15' })
 const bindings = () => ({ ...env, DEV_AUTH_BYPASS: 'true' })
@@ -118,6 +119,51 @@ describe('with data', () => {
     expect(body.spend.subtotals.total.monthlyBudgetPence).toBe(7_000)
     const saved = await env.DB.prepare("select cgt_paid_pence from investment_tax_entries where tax_year = '2031/32'").all()
     expect(saved.results).toEqual([{ cgt_paid_pence: 200 }])
+  })
+
+  async function upload(name: string, bytes: Uint8Array) {
+    const form = new FormData()
+    form.append('file', new File([bytes], name, { type: 'application/pdf' }))
+    return app.request(
+      'http://localhost/api/investments/statements/preview',
+      { method: 'POST', headers: { Origin: 'http://localhost' }, body: form },
+      bindings(),
+    )
+  }
+
+  it('reads a PDF in the Worker, shows the figures, and saves only when asked', async () => {
+    const pdf = makePdf([
+      ['Report as at 30.06.2030'],
+      ['Overall Performance', 'Opening Assets 10,000', 'Return 400', 'Return % 3.9%', 'Closing Assets 11,000'],
+    ])
+    const response = await upload('NEW1_report.pdf', pdf)
+    expect(response.status).toBe(200)
+    const preview = (await response.json()) as StatementPreview
+    expect(preview.statements).toMatchObject([
+      { accountId: 'NEW1', quarterEnd: '2030-06-30', closingValue: 11_000, accountName: null, alreadyHeld: false },
+    ])
+    expect((await get<InvestmentsResponse>('/investments')).statements.flatMap((g) => g.accounts)).toHaveLength(1)
+
+    // Only the figures go back: not what the preview added to them.
+    const statements = preview.statements.map((s) => ({ ...s, accountName: undefined, alreadyHeld: undefined }))
+    // An account that does not exist yet needs its name and wrapper.
+    expect((await call('POST', '/investments/statements', { accounts: [], statements })).status).toBe(400)
+    const accounts = [{ id: 'NEW1', name: 'New GIA', manager: preview.manager, wrapper: 'gia' }]
+    const saved = await call('POST', '/investments/statements', { accounts, statements })
+    expect(await saved.json()).toEqual({ inserted: 1, alreadyHeld: 0 })
+    const again = await call('POST', '/investments/statements', { accounts, statements })
+    expect(await again.json()).toEqual({ inserted: 0, alreadyHeld: 1 })
+    expect((await ready()).balances.gia).toBe(11_000)
+    const repeat = (await (await upload('NEW1_report.pdf', pdf)).json()) as StatementPreview
+    expect(repeat.statements[0]).toMatchObject({ accountName: 'New GIA', alreadyHeld: true })
+  })
+
+  it('explains why a file cannot be used', async () => {
+    const unknown = await upload('letter.pdf', makePdf([['Dear customer']]))
+    expect([unknown.status, await unknown.json()]).toEqual([422, { error: 'This statement layout is not recognised' }])
+    const broken = await upload('broken.pdf', new TextEncoder().encode('not a pdf'))
+    expect([broken.status, await broken.json()]).toEqual([422, { error: 'The file could not be read as a PDF' }])
+    expect((await call('POST', '/investments/statements/preview', {})).status).toBe(400)
   })
 
   it.each([
