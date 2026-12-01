@@ -4,8 +4,8 @@ One Cloudflare Worker, `financial-planner`, with one D1 database.
 
 | Part | Job | Status |
 |---|---|---|
-| Static assets | React UI | Dashboard, Investments and Planning pages |
-| `fetch` (Hono) | Login check on every request, and the API under `/api` | Dashboard, forecast and events |
+| Static assets | React UI | All four pages |
+| `fetch` (Hono) | Login check on every request, and the API under `/api` | Working. Categorisation runs here in small batches |
 | `scheduled` | Daily bank sync at 06:00 London time | Planned |
 | Workflow | Bank sync, transfer matching and categorisation in batches | Planned |
 | D1 | All data and settings | In use |

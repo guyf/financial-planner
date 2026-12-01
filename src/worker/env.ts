@@ -4,6 +4,8 @@ export interface Secrets {
   ACCESS_TEAM_DOMAIN?: string
   /** Audience (AUD) tag of the Access application. */
   ACCESS_AUD?: string
+  /** Needed to categorise transactions. Without it, categorisation is switched off. */
+  ANTHROPIC_API_KEY?: string
   /** Local development only. Ignored in production builds. */
   DEV_AUTH_BYPASS?: string
 }

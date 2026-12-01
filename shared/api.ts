@@ -138,6 +138,64 @@ export interface StatementPreview {
   })[]
 }
 
+export interface ExpenditureResponse {
+  year: number
+  accounts: { label: string; name: string; /** Set for accounts that show a running balance. */ openingBalancePence: number | null }[]
+  /** Months with spending, newest first. */
+  months: { month: string; byAccount: Record<string, number> }[]
+  categoryTypes: { code: string; label: string; isCapital: boolean }[]
+  categories: { id: string; typeCode: string; label: string; role: 'uncategorised' | 'income' | null; excludeFromTotals: boolean }[]
+  /** This year's net spending by category and month. */
+  breakdown: { categoryId: string | null; months: Record<string, number> }[]
+  categorisation: { configured: boolean; waiting: number; uncategorised: number; canRetry: boolean }
+}
+
+export interface TransactionView {
+  id: string
+  accountLabel: string
+  bookingDate: string
+  amountPence: number
+  merchantName: string | null
+  remittanceInfo: string | null
+  categoryId: string | null
+  categoryConfirmed: boolean
+  needsReview: boolean
+  suggestions: { categoryId: string; label: string; typeCode: string }[]
+  isInternalTransfer: boolean
+  isSplitParent: boolean
+  splitFromId: string | null
+  /** The balance after this row, on an account that shows one. */
+  balancePence: number | null
+}
+
+export interface TransactionsResponse {
+  /** Newest first. */
+  transactions: TransactionView[]
+  /** Money out, leaving out internal transfers and the originals of splits. */
+  totals: { count: number; debitsPence: number; byAccount: Record<string, number>; needsReview: number }
+  truncated: boolean
+}
+
+export const setCategorySchema = z.strictObject({ categoryId: z.string().min(1) })
+
+export const splitSchema = z.strictObject({
+  parts: z
+    .array(
+      z.strictObject({
+        description: z.string().trim().min(1).max(200),
+        amountPence: pence.refine((v) => v !== 0, 'A part needs an amount'),
+        categoryId: z.string().min(1).nullable(),
+      }),
+    )
+    .min(1)
+    .max(100),
+})
+export type SplitInput = z.infer<typeof splitSchema>
+
+export const newCategorySchema = z.strictObject({ typeCode: z.string().min(1), label: z.string().trim().min(1).max(80) })
+export const deleteCategorySchema = z.strictObject({ moveToId: z.string().min(1).optional() })
+export const openingBalanceSchema = z.strictObject({ pence })
+
 export interface DashboardResponse {
   year: number
   monthsElapsed: number

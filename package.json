@@ -21,6 +21,7 @@
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.15.0",
     "@tanstack/react-query": "^5.108.4",
     "hono": "^4.13.23",
     "jose": "^6.2.19",

@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   DashboardResponse, EventChanges, EventsResponse, ForecastAssumptions, ForecastRequest, ForecastResponse,
-  InvestmentsResponse, NewEvent, SaveStatements, StatementPreview,
+  ExpenditureResponse, InvestmentsResponse, NewEvent, SaveStatements, SplitInput, StatementPreview, TransactionsResponse,
 } from '../../../shared/api.ts'
 
 export class ApiError extends Error {
@@ -27,7 +27,9 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     const detail = response.status === 422 ? ((await response.json()) as { error: string }).error : undefined
     throw new ApiError(response.status, detail)
   }
-  return (response.status === 204 ? undefined : await response.json()) as T
+  // Some successful replies have no body.
+  const text = await response.text()
+  return (text ? JSON.parse(text) : undefined) as T
 }
 
 export const useDashboard = () =>
@@ -89,3 +91,56 @@ export const useSaveStatements = () =>
     mutationFn: (input: SaveStatements) =>
       request<{ inserted: number; alreadyHeld: number }>('POST', '/investments/statements', input),
   })
+
+export const useExpenditure = () =>
+  useQuery({ queryKey: ['expenditure'], queryFn: () => request<ExpenditureResponse>('GET', '/expenditure') })
+
+export function useTransactions(filter: { month?: string; account?: string; search?: string; review?: boolean }) {
+  const query = new URLSearchParams()
+  if (filter.month) query.set('month', filter.month)
+  if (filter.account) query.set('account', filter.account)
+  if (filter.search) query.set('search', filter.search)
+  if (filter.review) query.set('review', '1')
+  return useQuery({
+    queryKey: ['transactions', query.toString()],
+    queryFn: () => request<TransactionsResponse>('GET', `/transactions?${query}`),
+    placeholderData: keepPreviousData,
+  })
+}
+
+/** Everything that changes when transactions or categories do. */
+const SPENDING = ['transactions', 'expenditure', 'dashboard', 'forecast', 'events', 'investments']
+
+export const useSetCategory = () =>
+  useChange(
+    ({ id, categoryId }: { id: string; categoryId: string }) => request('PATCH', `/transactions/${id}/category`, { categoryId }),
+    SPENDING,
+  )
+export const useSplit = () =>
+  useChange(({ id, parts }: { id: string } & SplitInput) => request('POST', `/transactions/${id}/split`, { parts }), SPENDING)
+export const useAddCategory = () =>
+  useChange((input: { typeCode: string; label: string }) => request('POST', '/categories', input), SPENDING)
+export const useDeleteCategory = () =>
+  useChange(
+    ({ id, moveToId }: { id: string; moveToId?: string }) => request('DELETE', `/categories/${id}`, { moveToId }),
+    SPENDING,
+  )
+export const useSetOpeningBalance = () =>
+  useChange(
+    ({ label, pence }: { label: string; pence: number }) =>
+      request('PUT', `/accounts/${encodeURIComponent(label)}/opening-balance`, { pence }),
+    SPENDING,
+  )
+
+export const categoriseRun = () => request<{ processed: number; remaining: number }>('POST', '/categorise/run')
+export const categoriseRetry = () => request<{ requeued: number }>('POST', '/categorise/retry')
+export function uploadAmazonOrders(file: File) {
+  const form = new FormData()
+  form.append('file', file)
+  return request<{ added: number; alreadyHeld: number; requeued: number }>('POST', '/categorise/amazon-upload', form)
+}
+
+export function useRefreshSpending() {
+  const client = useQueryClient()
+  return () => Promise.all(SPENDING.map((key) => client.invalidateQueries({ queryKey: [key] })))
+}

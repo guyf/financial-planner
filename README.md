@@ -2,7 +2,7 @@
 
 A self-hosted household finance app that runs entirely on Cloudflare: one Worker, one D1 database, and Cloudflare Access for login.
 
-**Status: early rebuild.** The Dashboard, Investments and Planning pages work, including investment statement uploads. The Expenditure page, categorisation and bank sync are still to come.
+**Status: early rebuild.** The Dashboard, Expenditure, Investments and Planning pages work, including categorisation and statement uploads. Bank sync is still to come, so new transactions do not arrive by themselves yet.
 
 ## Run it locally
 

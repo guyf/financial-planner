@@ -58,6 +58,12 @@ npx wrangler logout
 
 When a change adds a migration, run it before that code reaches `main`. Migrations must keep working with the code already deployed. The home page says if the database needs migrating.
 
+## 5. Turn on categorisation (optional)
+
+Create an API key in the Claude Console and add it to the Worker as a secret named `ANTHROPIC_API_KEY`. Without it everything else works, and categorisation is off.
+
+Transaction details, any matched Amazon item names, your category names, your notes and recent examples are sent to the Claude API. The model is `claude-haiku-4-5-20251001`; a different one can be set with the `llm_model` setting. Rules specific to your household go in the `categorisation_notes` setting.
+
 ## Optional: limit what an AI assistant can reach
 
 Cloudflare API tokens can be limited to named Workers, but D1 permissions apply to the whole account. To let an assistant inspect this Worker and nothing else:

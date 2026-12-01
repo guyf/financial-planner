@@ -23,6 +23,8 @@ export const importConfigSchema = z.strictObject({
   accountOrder: z.array(z.string()),
   managerNames: managerNamesSchema,
   statementAliases: statementAliasesSchema.optional(),
+  /** Household rules in plain words, given to the model when categorising. */
+  categorisationNotes: z.string().optional(),
   household: householdSchema,
   forecastAssumptions: forecastAssumptionsSchema,
 })
@@ -221,6 +223,7 @@ export function transform(source: ExportTables, config: ImportConfig, importedAt
     setting('household', config.household),
     setting('forecast_assumptions', config.forecastAssumptions),
     setting('investment_managers', config.managerNames),
+    ...(config.categorisationNotes ? [setting('categorisation_notes', config.categorisationNotes)] : []),
     ...(config.statementAliases ? [setting('statement_aliases', config.statementAliases)] : []),
     ...(oldSettings.has('last_recategorise_at')
       ? [setting('last_recategorise_at', oldSettings.get('last_recategorise_at'))]

@@ -7,19 +7,9 @@ import { StatementError } from '../../core/parsers/types.ts'
 import * as queries from '../../db/queries.ts'
 import * as writes from '../../db/writes.ts'
 import type { HonoEnv } from '../app.ts'
-import { BadRequest, readBody } from '../body.ts'
+import { BadRequest, readBody, uploadedFile } from '../body.ts'
 
 export const MAX_PDF_BYTES = 20 * 1024 * 1024
-
-async function uploadedPdf(request: Request): Promise<File> {
-  if (Number(request.headers.get('Content-Length') ?? 0) > MAX_PDF_BYTES + 100_000) throw new BadRequest()
-  const form = await request.formData().catch(() => {
-    throw new BadRequest()
-  })
-  const file = form.get('file')
-  if (!(file instanceof File) || file.size === 0 || file.size > MAX_PDF_BYTES) throw new BadRequest()
-  return file
-}
 
 /** Loaded only when needed: the PDF reader is large. */
 async function readPages(bytes: Uint8Array): Promise<string[]> {
@@ -31,7 +21,7 @@ async function readPages(bytes: Uint8Array): Promise<string[]> {
 
 export const statementRoutes = new Hono<HonoEnv>()
   .post('/preview', async (c) => {
-    const file = await uploadedPdf(c.req.raw)
+    const file = await uploadedFile(c.req.raw, MAX_PDF_BYTES)
     try {
       const pages = await readPages(new Uint8Array(await file.arrayBuffer()))
       const [aliases, names, held] = await Promise.all([

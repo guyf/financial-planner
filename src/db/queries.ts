@@ -137,6 +137,17 @@ export async function statementKeys(db: D1Database): Promise<Set<string>> {
   return new Set(rows.map((r) => r.key))
 }
 
+/** The household's own categorisation rules, written for the model. */
+export async function categorisationNotes(db: D1Database): Promise<string> {
+  const value = await setting(db, 'categorisation_notes')
+  return typeof value === 'string' ? value : ''
+}
+
+export async function modelName(db: D1Database): Promise<string | null> {
+  const value = await setting(db, 'llm_model')
+  return typeof value === 'string' && value ? value : null
+}
+
 export async function managerNames(db: D1Database): Promise<Record<string, string>> {
   const value = await setting(db, 'investment_managers')
   return value === null ? {} : managerNamesSchema.parse(value)

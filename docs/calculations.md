@@ -39,3 +39,8 @@ Tax years run from 6 April to 5 April. Two measures of gain are used:
 
 - **Tax year summary:** realised plus unrealised gains as reported on statements. Account returns chain the quarterly figures; total returns divide gain by opening value.
 - **Performance:** closing value less opening value less net contributions, which is comparable across providers.
+
+## Categorisation (`src/core/categorise`)
+
+In order: fixed rules from the database; for Amazon charges, the items from matching shipments; otherwise what has been learned about the merchant, if a person chose it or the model was at least 0.9 sure; then the model, whose answer is limited to your categories. Below 0.85 confidence the choice is flagged to be checked, with other suggestions. If the model gives no usable answer, the account's uncategorised category is used. If the API itself fails, the run stops and the rest stay waiting.
+
