@@ -1,20 +1,16 @@
 import type { DashboardResponse } from '../../../shared/api.ts'
 import { buildPerformance, netOfSpending } from '../../core/investments/performance.ts'
-import { netWorthByTaxYear, summariseByTaxYear } from '../../core/investments/summary.ts'
 import { buildDashboard } from '../../core/spend/dashboard.ts'
-import { taxPaidByYear } from '../../core/spend/rules.ts'
 import * as queries from '../../db/queries.ts'
 import { forecast } from './forecast.ts'
+import { taxYearsAndNetWorth } from './investments.ts'
 
 export async function dashboard(db: D1Database, today: string): Promise<DashboardResponse> {
-  const [rows, { types, budgetsPence }, snapshots, accounts, transactions, taxYears, enteredTax] = await Promise.all([
+  const [rows, { types, budgetsPence }, snapshots, accounts] = await Promise.all([
     queries.monthlyRows(db),
     queries.categoryTypes(db),
     queries.snapshots(db),
     queries.investmentAccounts(db),
-    queries.transactions(db),
-    queries.taxYearByCategory(db),
-    queries.enteredTax(db),
   ])
   const spend = buildDashboard({ rows, asOf: today, categoryTypes: types, budgetsPence })
   const label = (code: string) => types.find((t) => t.code === code)?.label ?? code
@@ -22,11 +18,7 @@ export async function dashboard(db: D1Database, today: string): Promise<Dashboar
 
   const toPounds = (values: Record<string, number>) =>
     Object.fromEntries(Object.entries(values).map(([key, pence]) => [key, pence / 100]))
-  const netWorth = netWorthByTaxYear(
-    summariseByTaxYear(snapshots, accounts.order),
-    toPounds(taxPaidByYear(transactions, taxYears)),
-    enteredTax.map((e) => ({ taxYear: e.taxYear, amount: e.amountPence / 100 })),
-  )
+  const { netWorth } = await taxYearsAndNetWorth(db, snapshots, accounts.order)
   const netPerformance = netOfSpending(
     buildPerformance(snapshots, accounts.order),
     toPounds(spend.monthlySpend),

@@ -37,7 +37,7 @@ export function ForecastChart({ rows, pensions }: { rows: ScenarioRow[]; pension
         Dashed lines show net worth with spending 20% higher or lower, and returns or inflation half a point either way.
       </p>
       <ResponsiveContainer width="100%" height={460}>
-        <ComposedChart data={rows} margin={{ top: 10, right: 20, left: 10, bottom: 0 }} stackOffset="sign">
+        <ComposedChart data={rows} margin={{ top: 10, right: 20, left: 10, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
           <XAxis dataKey="year" tick={TICK} interval={4} />
           <YAxis yAxisId="flows" tickFormatter={shortGbp} tick={TICK} width={60} />

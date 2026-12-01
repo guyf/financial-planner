@@ -1,5 +1,5 @@
 // Reads rows from D1 in the shapes the core calculations take.
-import { forecastAssumptionsSchema, householdSchema } from '../../shared/settings.ts'
+import { forecastAssumptionsSchema, householdSchema, managerNamesSchema } from '../../shared/settings.ts'
 import type { InvestmentWrapper } from '../core/forecast/portfolio.ts'
 import type { Snapshot } from '../core/investments/snapshot.ts'
 import type { CategoryType, MonthlyRow, Transaction } from '../core/spend/types.ts'
@@ -120,6 +120,11 @@ export async function enteredTax(db: D1Database) {
     `select tax_year as taxYear, cgt_paid_pence + income_tax_paid_pence as amountPence
      from investment_tax_entries where person = 'Total' order by tax_year`,
   )
+}
+
+export async function managerNames(db: D1Database): Promise<Record<string, string>> {
+  const value = await setting(db, 'investment_managers')
+  return value === null ? {} : managerNamesSchema.parse(value)
 }
 
 export async function capitalCategories(db: D1Database) {

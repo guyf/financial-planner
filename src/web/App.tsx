@@ -5,12 +5,14 @@ import { Message } from './components/ui.tsx'
 
 // Each page is loaded when first visited, which keeps the first load small.
 const DashboardPage = lazy(() => import('./pages/DashboardPage.tsx'))
+const InvestmentsPage = lazy(() => import('./pages/InvestmentsPage.tsx'))
 const PlanningPage = lazy(() => import('./pages/PlanningPage.tsx'))
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } })
 
 const PAGES = [
   { path: '/', label: 'Dashboard' },
+  { path: '/investments', label: 'Investments' },
   { path: '/planning', label: 'Planning' },
 ]
 
@@ -40,6 +42,7 @@ export function App() {
             <Suspense fallback={<Message>Loading…</Message>}>
               <Routes>
                 <Route path="/" element={<DashboardPage />} />
+                <Route path="/investments" element={<InvestmentsPage />} />
                 <Route path="/planning" element={<PlanningPage />} />
                 <Route path="*" element={<Message>That page does not exist.</Message>} />
               </Routes>

@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
-  DashboardResponse, EventChanges, EventsResponse, ForecastAssumptions, ForecastRequest, ForecastResponse, NewEvent,
+  DashboardResponse, EventChanges, EventsResponse, ForecastAssumptions, ForecastRequest, ForecastResponse,
+  InvestmentsResponse, NewEvent,
 } from '../../../shared/api.ts'
 
 export class ApiError extends Error {
@@ -35,6 +36,9 @@ export const useForecast = (input: ForecastRequest) =>
     placeholderData: keepPreviousData,
   })
 
+export const useInvestments = () =>
+  useQuery({ queryKey: ['investments'], queryFn: () => request<InvestmentsResponse>('GET', '/investments') })
+
 export const useEvents = () =>
   useQuery({ queryKey: ['events'], queryFn: () => request<EventsResponse>('GET', '/events') })
 
@@ -55,7 +59,7 @@ export const useSetBudget = () =>
   )
 
 export const useSetEnteredTax = () =>
-  useChange((input: { taxYear: string; amountPence: number }) => request('PUT', '/investment-tax', input), ['dashboard'])
+  useChange((input: { taxYear: string; amountPence: number }) => request('PUT', '/investment-tax', input), ['dashboard', 'investments'])
 
 // Cached forecasts made with the old saved values must not be shown again.
 export const useSaveAssumptions = () =>

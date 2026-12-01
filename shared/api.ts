@@ -1,16 +1,16 @@
 // What the UI sends to the API, and what it gets back.
 // Spending amounts are whole pence. Investment and forecast amounts are pounds.
 import { z } from 'zod'
-import type { NetGainRow } from '../src/core/investments/performance.ts'
+import type { NetGainRow, Performance } from '../src/core/investments/performance.ts'
 import type { AccountRef } from '../src/core/investments/snapshot.ts'
-import type { NetWorthYear } from '../src/core/investments/summary.ts'
+import type { NetWorthYear, TaxYearSummary } from '../src/core/investments/summary.ts'
 import type { InvestmentWrapper, WrapperTotal } from '../src/core/forecast/portfolio.ts'
 import type { ScenarioRow } from '../src/core/forecast/scenarios.ts'
 import type { Balances, Rules } from '../src/core/forecast/types.ts'
 import type { SubtotalRow } from '../src/core/spend/dashboard.ts'
 import { forecastAssumptionsSchema, type ForecastAssumptions } from './settings.ts'
 
-export type { ForecastAssumptions, NetWorthYear, ScenarioRow, SubtotalRow }
+export type { ForecastAssumptions, NetWorthYear, Performance, ScenarioRow, SubtotalRow, TaxYearSummary }
 
 const money = z.number().min(-1e10).max(1e10)
 const pence = z.int().min(-1e12).max(1e12)
@@ -66,6 +66,39 @@ export type ForecastResponse =
       rules: Rules
       rows: ScenarioRow[]
     }
+
+export interface TwrFigures {
+  lastQuarter: number | null
+  lastYear: number | null
+  allTime: number | null
+}
+
+export interface StatementRow {
+  quarterEnd: string
+  openingValue: number
+  closingValue: number
+  /** Realised plus unrealised, and as a share of the opening value. */
+  gain: number
+  gainPct: number | null
+  incomeReceived: number
+  netContributions: number
+  twrPct: number
+}
+
+export interface InvestmentsResponse {
+  netWorth: NetWorthYear[]
+  /** Newest first. */
+  taxYears: TaxYearSummary[]
+  performance: Performance & { stats: TwrFigures; accountStats: Record<string, TwrFigures> }
+  /** Each manager's accounts, with statements newest first. */
+  statements: {
+    manager: string
+    name: string
+    showsIncome: boolean
+    accounts: { accountId: string; accountName: string; rows: StatementRow[] }[]
+  }[]
+  managerNames: Record<string, string>
+}
 
 export interface DashboardResponse {
   year: number

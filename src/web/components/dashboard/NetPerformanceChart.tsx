@@ -17,7 +17,7 @@ export function NetPerformanceChart({ year, performance }: { year: number; perfo
         Gain since 1 January by account, leaving out deposits and withdrawals, set against spending. The line is the difference.
       </p>
       <ResponsiveContainer width="100%" height={320}>
-        <ComposedChart data={rows} margin={{ top: 5, right: 20, left: 10, bottom: 0 }} stackOffset="sign">
+        <ComposedChart data={rows} margin={{ top: 5, right: 20, left: 10, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
           <XAxis dataKey="date" tickFormatter={monthAndYear} tick={TICK} />
           <YAxis tickFormatter={shortGbp} tick={TICK} width={60} />

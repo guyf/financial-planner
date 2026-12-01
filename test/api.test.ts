@@ -2,7 +2,7 @@
 import { applyD1Migrations } from 'cloudflare:test'
 import { env } from 'cloudflare:workers'
 import { beforeAll, describe, expect, it } from 'vitest'
-import type { DashboardResponse, EventsResponse, ForecastResponse } from '../shared/api'
+import type { DashboardResponse, EventsResponse, ForecastResponse, InvestmentsResponse } from '../shared/api'
 import { createApp } from '../src/worker/app'
 import { todayInLondon } from '../src/worker/clock'
 import { statements } from '../tools/migrate-from-supabase/sql'
@@ -56,6 +56,15 @@ describe('with data', () => {
     expect(body.spend.subtotals.byType).toMatchObject([{ code: 'LIVE', label: 'Living', monthlyBudgetPence: 100_050 }])
     expect(body.netWorth.map((y) => y.taxYear)).toEqual(['2029/30'])
     expect(body.forecast.status).toBe('ready')
+  })
+
+  it('groups investments for the three tabs', async () => {
+    const body = await get<InvestmentsResponse>('/investments')
+    expect(body.taxYears.map((y) => y.taxYear)).toEqual(['2029/30'])
+    expect(body.statements).toMatchObject([{ manager: 'Example', name: 'Example Wealth', showsIncome: true }])
+    expect(body.statements[0]!.accounts[0]!.rows[0]!.gain).toBeCloseTo(100.98)
+    expect(body.performance.stats.lastYear).toBeNull()
+    expect(body.performance.accountStats['inv-1']!.lastQuarter).toBe(10.1234)
   })
 
   it('starts the forecast from the database', async () => {

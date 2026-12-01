@@ -11,12 +11,14 @@ import type { HonoEnv } from '../app.ts'
 import { readBody } from '../body.ts'
 import { dashboard } from '../services/dashboard.ts'
 import { forecast } from '../services/forecast.ts'
+import { investments } from '../services/investments.ts'
 
 const notFound = { error: 'Not found' }
 
 export function plannerRoutes(today: () => string) {
   return new Hono<HonoEnv>()
     .get('/dashboard', async (c) => c.json(await dashboard(c.env.DB, today())))
+    .get('/investments', async (c) => c.json(await investments(c.env.DB)))
     .put('/budgets/:code', async (c) => {
       const { monthlyBudgetPence } = await readBody(c.req, budgetSchema)
       const found = await writes.setBudget(c.env.DB, c.req.param('code'), monthlyBudgetPence)
