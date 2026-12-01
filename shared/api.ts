@@ -196,6 +196,47 @@ export const newCategorySchema = z.strictObject({ typeCode: z.string().min(1), l
 export const deleteCategorySchema = z.strictObject({ moveToId: z.string().min(1).optional() })
 export const openingBalanceSchema = z.strictObject({ pence })
 
+export interface BankStatus {
+  configured: boolean
+  accounts: { label: string; name: string; connected: boolean; lastSyncedAt: string | null }[]
+  /** When the earliest bank permission runs out. */
+  consentExpiresAt: string | null
+  lastRun: {
+    id: string
+    status: 'running' | 'success' | 'partial' | 'error'
+    startedAt: string
+    finishedAt: string | null
+    added: number | null
+    error: string | null
+  } | null
+}
+
+export interface BankSignIn {
+  connectionId: string
+  accounts: { providerAccountId: string; name: string; lastDigits: string; suggestedLabel: string | null }[]
+  existing: { label: string; name: string }[]
+  categoryTypes: { code: string; label: string }[]
+}
+
+export const completeSignInSchema = z.strictObject({ code: z.string().min(1).max(4000), state: z.uuid() })
+
+export const assignAccountsSchema = z.strictObject({
+  connectionId: z.uuid(),
+  assignments: z
+    .array(
+      z.strictObject({
+        providerAccountId: z.string().min(1).max(200),
+        target: z.union([
+          z.strictObject({ label: z.string().min(1) }),
+          z.strictObject({ name: z.string().trim().min(1).max(80), typeCode: z.string().min(1).nullable() }),
+        ]),
+      }),
+    )
+    .min(1)
+    .max(20),
+})
+export type AssignAccounts = z.infer<typeof assignAccountsSchema>
+
 export interface DashboardResponse {
   year: number
   monthsElapsed: number

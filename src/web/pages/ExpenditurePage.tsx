@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { BankBar } from '../components/expenditure/BankBar.tsx'
 import { Breakdown } from '../components/expenditure/Breakdown.tsx'
 import { lookups } from '../components/expenditure/lookups.ts'
 import { Months } from '../components/expenditure/Months.tsx'
@@ -36,6 +37,7 @@ export default function ExpenditurePage() {
   return (
     <div className="space-y-5">
       <h1 className="text-lg font-semibold text-gray-800">Expenditure</h1>
+      <BankBar />
       <Tools data={data} />
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-gray-200">
         <Tabs tabs={tabs} value={tab} onChange={setTab} />

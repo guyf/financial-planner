@@ -4,6 +4,7 @@ import { BrowserRouter, Link, NavLink, Route, Routes } from 'react-router-dom'
 import { Message } from './components/ui.tsx'
 
 // Each page is loaded when first visited, which keeps the first load small.
+const CallbackPage = lazy(() => import('./pages/CallbackPage.tsx'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage.tsx'))
 const ExpenditurePage = lazy(() => import('./pages/ExpenditurePage.tsx'))
 const InvestmentsPage = lazy(() => import('./pages/InvestmentsPage.tsx'))
@@ -47,6 +48,7 @@ export function App() {
                 <Route path="/expenditure" element={<ExpenditurePage />} />
                 <Route path="/investments" element={<InvestmentsPage />} />
                 <Route path="/planning" element={<PlanningPage />} />
+                <Route path="/callback" element={<CallbackPage />} />
                 <Route path="*" element={<Message>That page does not exist.</Message>} />
               </Routes>
             </Suspense>

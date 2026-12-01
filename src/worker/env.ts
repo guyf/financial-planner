@@ -6,6 +6,11 @@ export interface Secrets {
   ACCESS_AUD?: string
   /** Needed to categorise transactions. Without it, categorisation is switched off. */
   ANTHROPIC_API_KEY?: string
+  /** Bank sync needs all three. */
+  TL_CLIENT_ID?: string
+  TL_CLIENT_SECRET?: string
+  /** 32 random bytes in base64, used to encrypt bank tokens. */
+  TOKEN_ENCRYPTION_KEY?: string
   /** Local development only. Ignored in production builds. */
   DEV_AUTH_BYPASS?: string
 }

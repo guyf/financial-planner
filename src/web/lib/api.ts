@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type {
   DashboardResponse, EventChanges, EventsResponse, ForecastAssumptions, ForecastRequest, ForecastResponse,
-  ExpenditureResponse, InvestmentsResponse, NewEvent, SaveStatements, SplitInput, StatementPreview, TransactionsResponse,
+  AssignAccounts, BankSignIn, BankStatus, ExpenditureResponse, InvestmentsResponse, NewEvent, SaveStatements, SplitInput, StatementPreview, TransactionsResponse,
 } from '../../../shared/api.ts'
 
 export class ApiError extends Error {
@@ -144,3 +144,17 @@ export function useRefreshSpending() {
   const client = useQueryClient()
   return () => Promise.all(SPENDING.map((key) => client.invalidateQueries({ queryKey: [key] })))
 }
+
+export const useBankStatus = () =>
+  useQuery({
+    queryKey: ['bank'],
+    queryFn: () => request<BankStatus>('GET', '/bank/status'),
+    // Checks every few seconds while a sync is going.
+    refetchInterval: (query) => (query.state.data?.lastRun?.status === 'running' ? 3000 : false),
+  })
+
+export const useStartSync = () => useChange(() => request('POST', '/bank/sync', {}), ['bank'])
+export const useConnectBank = () => useMutation({ mutationFn: () => request<{ url: string }>('POST', '/bank/connect', {}) })
+export const completeSignIn = (code: string, state: string) => request<BankSignIn>('POST', '/bank/complete', { code, state })
+export const useAssignAccounts = () =>
+  useChange((input: AssignAccounts) => request('POST', '/bank/assign', input), ['bank', 'expenditure'])

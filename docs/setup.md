@@ -64,6 +64,24 @@ Create an API key in the Claude Console and add it to the Worker as a secret nam
 
 Transaction details, any matched Amazon item names, your category names, your notes and recent examples are sent to the Claude API. The model is `claude-haiku-4-5-20251001`; a different one can be set with the `llm_model` setting. Rules specific to your household go in the `categorisation_notes` setting.
 
+## 6. Turn on bank sync (optional)
+
+Bank data comes through [TrueLayer](https://console.truelayer.com)'s Data API.
+
+1. Create a TrueLayer application. Add `https://<your app's address>/callback` as a redirect URI.
+2. Make an encryption key for the bank tokens:
+
+   ```bash
+   openssl rand -base64 32
+   ```
+
+3. Add three secrets to the Worker: `TL_CLIENT_ID`, `TL_CLIENT_SECRET` and `TOKEN_ENCRYPTION_KEY` (the key you just made). Keep a copy of the key somewhere safe. If it changes, you must reconnect your bank.
+4. In the app, open Expenditure, choose **Connect bank**, sign in, and match the accounts.
+
+The bank's permission lasts 90 days; the app warns you before it runs out. Once a bank is connected, a sync runs every day at 06:00 UK time. If you set `ANTHROPIC_API_KEY`, new transactions are categorised as part of the sync.
+
+If a secret you add in the dashboard does not reach the app, set it with Wrangler instead: `npx wrangler secret put NAME`.
+
 ## Optional: limit what an AI assistant can reach
 
 Cloudflare API tokens can be limited to named Workers, but D1 permissions apply to the whole account. To let an assistant inspect this Worker and nothing else:

@@ -3,29 +3,26 @@ import { authenticate } from './auth/access'
 import { BadRequest } from './body'
 import { todayInLondon } from './clock'
 import type { AppEnv } from './env'
-import { claudeClassifier } from './integrations/anthropic'
+import { bankRoutes } from './routes/bank'
 import { expenditureRoutes } from './routes/expenditure'
 import { health } from './routes/health'
 import type { ClassifierFor } from './services/categorise'
+import { claudeFor } from './services/classifiers'
 import { plannerRoutes } from './routes/planner'
 import { statementRoutes } from './routes/statements'
 import { isCrossSiteWrite, withSecurityHeaders } from './security'
 
 export type HonoEnv = { Bindings: AppEnv; Variables: { email: string } }
 
-/** Categorisation is available only once the API key has been set. */
-const claudeFor = (env: AppEnv): ClassifierFor | null => {
-  const key = env.ANTHROPIC_API_KEY?.trim()
-  return key ? (model) => claudeClassifier(key, model) : null
-}
-
 interface AppOptions {
   isDevBuild: boolean
   today?: () => string
   classifiers?: (env: AppEnv) => ClassifierFor | null
+  /** Stands in for the bank in tests. */
+  bankFetch?: typeof fetch
 }
 
-export function createApp({ isDevBuild, today = todayInLondon, classifiers = claudeFor }: AppOptions) {
+export function createApp({ isDevBuild, today = todayInLondon, classifiers = claudeFor, bankFetch }: AppOptions) {
   const app = new Hono<HonoEnv>()
 
   app.use(async (c, next) => {
@@ -45,6 +42,7 @@ export function createApp({ isDevBuild, today = todayInLondon, classifiers = cla
   app.route('/api/health', health)
   app.route('/api', plannerRoutes(today))
   app.route('/api', expenditureRoutes(today, classifiers))
+  app.route('/api/bank', bankRoutes(bankFetch))
   app.route('/api/investments/statements', statementRoutes)
   app.all('/api/*', (c) => c.json({ error: 'Not found' }, 404))
   app.all('*', (c) => c.env.ASSETS.fetch(c.req.raw))
