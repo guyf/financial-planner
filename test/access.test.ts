@@ -49,8 +49,26 @@ describe('authenticate', () => {
     })
   })
 
-  it.each(['ACCESS_TEAM_DOMAIN', 'ACCESS_AUD'])('fails closed without %s', async (name) => {
-    expect(await check(await token(), { ...config, [name]: '' })).toMatchObject({ ok: false, status: 503 })
+  it.each(['ACCESS_TEAM_DOMAIN', 'ACCESS_AUD'])('fails closed without %s and names it', async (name) => {
+    expect(await check(await token(), { ...config, [name]: '  ' })).toEqual({
+      ok: false,
+      status: 503,
+      message: `Login is not configured. Missing or empty: ${name}. See docs/setup.md.`,
+    })
+  })
+
+  it('names both settings when neither is set', async () => {
+    expect(await check(undefined, {})).toMatchObject({
+      message: expect.stringContaining('ACCESS_TEAM_DOMAIN, ACCESS_AUD'),
+    })
+  })
+
+  it('ignores stray spaces around the settings', async () => {
+    const padded = {
+      ACCESS_TEAM_DOMAIN: ` ${config.ACCESS_TEAM_DOMAIN}/\n`,
+      ACCESS_AUD: ` ${config.ACCESS_AUD}\n`,
+    }
+    expect(await check(await token(), padded)).toMatchObject({ ok: true })
   })
 
   it('refuses a request with no token', async () => {

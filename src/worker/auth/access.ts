@@ -35,10 +35,17 @@ export async function authenticate(
     return { ok: true, email: 'dev@localhost' }
   }
 
-  const teamDomain = env.ACCESS_TEAM_DOMAIN?.replace(/\/+$/, '')
-  const audience = env.ACCESS_AUD
+  // Values pasted into the dashboard can pick up stray spaces or newlines.
+  const teamDomain = env.ACCESS_TEAM_DOMAIN?.trim().replace(/\/+$/, '')
+  const audience = env.ACCESS_AUD?.trim()
   if (!teamDomain || !audience) {
-    return { ok: false, status: 503, message: 'Login is not configured. See docs/setup.md.' }
+    // Names the settings only, never their values.
+    const missing = [!teamDomain && 'ACCESS_TEAM_DOMAIN', !audience && 'ACCESS_AUD'].filter(Boolean)
+    return {
+      ok: false,
+      status: 503,
+      message: `Login is not configured. Missing or empty: ${missing.join(', ')}. See docs/setup.md.`,
+    }
   }
 
   const token = request.headers.get('Cf-Access-Jwt-Assertion')
