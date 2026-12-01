@@ -71,22 +71,35 @@ describe('authenticate', () => {
     expect(await check(await token(), padded)).toMatchObject({ ok: true })
   })
 
+  const refusal = (reason: string) => ({ ok: false, status: 401, message: `Not signed in. ${reason}` })
+
   it('refuses a request with no token', async () => {
-    expect(await check()).toMatchObject({ ok: false, status: 401 })
+    expect(await check()).toEqual(refusal('Cloudflare Access sent no sign-in token.'))
   })
 
-  it.each<[string, () => TokenOptions]>([
-    ['wrong audience', () => ({ audience: 'another-app' })],
-    ['wrong issuer', () => ({ issuer: 'https://other.cloudflareaccess.com' })],
-    ['expired', () => ({ expires: '-1m' })],
-    ['no expiry', () => ({ expires: null })],
-    ['signed by another key', () => ({ key: otherKeys.privateKey })],
-  ])('refuses a token that is %s', async (_name, options) => {
-    expect(await check(await token(options()))).toMatchObject({ ok: false, status: 401 })
+  it.each<[string, () => TokenOptions, string]>([
+    ['wrong audience', () => ({ audience: 'another-app' }), 'ACCESS_AUD does not match'],
+    ['wrong issuer', () => ({ issuer: 'https://other.cloudflareaccess.com' }), 'ACCESS_TEAM_DOMAIN does not match'],
+    ['expired', () => ({ expires: '-1m' }), 'has expired'],
+    ['no expiry', () => ({ expires: null }), 'missing a required detail'],
+    ['signed by another key', () => ({ key: otherKeys.privateKey }), "Could not verify the token's signature"],
+  ])('refuses a token that is %s and says why', async (_name, options, reason) => {
+    expect(await check(await token(options()))).toMatchObject({
+      status: 401,
+      message: expect.stringContaining(reason),
+    })
+  })
+
+  it('points at the team domain when the signing keys cannot be fetched', async () => {
+    const request = new Request('https://planner.example.com/', {
+      headers: { 'Cf-Access-Jwt-Assertion': await token() },
+    })
+    const result = await authenticate(request, { ...config, ACCESS_TEAM_DOMAIN: 'not-a-url' }, { isDevBuild: false })
+    expect(result).toEqual(refusal("Could not verify the token's signature. Check ACCESS_TEAM_DOMAIN."))
   })
 
   it('refuses a valid token with no email, such as a service token', async () => {
-    expect(await check(await token({ email: null }))).toMatchObject({ ok: false, status: 401 })
+    expect(await check(await token({ email: null }))).toEqual(refusal('The sign-in token has no email address.'))
   })
 
   const bypass = { DEV_AUTH_BYPASS: 'true' }

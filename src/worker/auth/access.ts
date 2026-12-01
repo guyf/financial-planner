@@ -1,4 +1,4 @@
-import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose'
+import { createRemoteJWKSet, errors, jwtVerify, type JWTVerifyGetKey } from 'jose'
 import type { Secrets } from '../env'
 
 export type AuthResult =
@@ -15,6 +15,22 @@ function remoteKeys(teamDomain: string): JWTVerifyGetKey {
     keySets.set(teamDomain, keys)
   }
   return keys
+}
+
+/** A refusal that says which check failed, without showing any setting or token value. */
+function notSignedIn(reason: string): AuthResult {
+  return { ok: false, status: 401, message: `Not signed in. ${reason}` }
+}
+
+function whyRejected(error: unknown): string {
+  if (error instanceof errors.JWTExpired) return 'The sign-in has expired. Reload to sign in again.'
+  if (error instanceof errors.JWTClaimValidationFailed) {
+    if (error.claim === 'aud') return 'ACCESS_AUD does not match the sign-in token.'
+    if (error.claim === 'iss') return 'ACCESS_TEAM_DOMAIN does not match the sign-in token.'
+    return 'The sign-in token is missing a required detail.'
+  }
+  // The signing keys come from the team domain, so a wrong domain usually fails here.
+  return "Could not verify the token's signature. Check ACCESS_TEAM_DOMAIN."
 }
 
 /**
@@ -49,7 +65,7 @@ export async function authenticate(
   }
 
   const token = request.headers.get('Cf-Access-Jwt-Assertion')
-  if (!token) return { ok: false, status: 401, message: 'Not signed in.' }
+  if (!token) return notSignedIn('Cloudflare Access sent no sign-in token.')
 
   try {
     const { payload } = await jwtVerify(token, options.getKey ?? remoteKeys(teamDomain), {
@@ -60,9 +76,11 @@ export async function authenticate(
     })
     const email = typeof payload.email === 'string' ? payload.email.toLowerCase() : ''
     // A signed-in person has an email. Service tokens do not, and are refused.
-    if (!email) return { ok: false, status: 401, message: 'Not signed in.' }
+    if (!email) return notSignedIn('The sign-in token has no email address.')
     return { ok: true, email }
-  } catch {
-    return { ok: false, status: 401, message: 'Not signed in.' }
+  } catch (error) {
+    const reason = whyRejected(error)
+    console.warn('Access token rejected:', reason, error instanceof errors.JOSEError ? error.code : '')
+    return notSignedIn(reason)
   }
 }
