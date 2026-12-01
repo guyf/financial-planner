@@ -1,0 +1,32 @@
+# Architecture
+
+One Cloudflare Worker, `financial-planner`, with one D1 database.
+
+| Part | Job | Status |
+|---|---|---|
+| Static assets | React UI | Skeleton |
+| `fetch` (Hono) | Login check on every request, and the API under `/api` | Skeleton |
+| `scheduled` | Daily bank sync at 06:00 London time | Planned |
+| Workflow | Bank sync, transfer matching and categorisation in batches | Planned |
+| D1 | All data and settings | Settings table only |
+
+`wrangler.jsonc` is the definition of the project: it declares every binding the Worker has.
+
+## Code layout
+
+| Folder | Contents |
+|---|---|
+| `src/web` | React UI: display and input only |
+| `src/worker` | HTTP routes, login, and later workflows and integrations |
+| `src/core` | Pure domain logic (planned). It may not import the other folders |
+| `src/db` | Database queries |
+| `shared` | API contracts used by both the UI and the Worker |
+| `migrations` | D1 schema |
+
+## Design rules
+
+- Calculations run in the Worker. Pages receive data that is ready to display.
+- Anything specific to one household (people, accounts, categories, rules) is data in D1, not code.
+- Money is stored as integer pence.
+- Login fails closed: a Worker with missing Access settings refuses every request.
+- API errors returned to the browser carry no internal detail.

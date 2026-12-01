@@ -1,0 +1,28 @@
+node_modules/
+dist/
+.wrangler/
+worker-configuration.d.ts
+*.tsbuildinfo
+.DS_Store
+
+# Secrets
+.env*
+.dev.vars*
+!.dev.vars.example
+
+# Personal data must never be committed
+*.pdf
+*.csv
+*.xlsx
+*.sqlite
+*.db
+*.sql
+!migrations/*.sql
+!seed/*.sql
+statements/
+exports/
+private/
+
+# Local tool settings
+.claude/
+.mcp.json

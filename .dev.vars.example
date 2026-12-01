@@ -1,0 +1,3 @@
+# Copy to .dev.vars (never committed).
+# Skips Cloudflare Access, and only works with `npm run dev` on localhost.
+DEV_AUTH_BYPASS=true
