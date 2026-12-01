@@ -1,26 +1,16 @@
 // Saves a private copy of the old Supabase data. It only reads from Supabase.
 //   node tools/migrate-from-supabase/export.ts --env <old .env file> --out <folder outside any git repo>
-import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { fetchRows, parseSource, schemaDifferences, TABLES, VIEWS } from './lib.ts'
+import { insideGitRepo } from './paths.ts'
 
 const { values } = parseArgs({ options: { env: { type: 'string' }, out: { type: 'string' } } })
 if (!values.env || !values.out) throw new Error('Usage: export.ts --env <file> --out <folder>')
 const out = resolve(values.out)
 
-/** The export is real financial data, so it must never be somewhere git could pick it up. */
-function insideGitRepo(path: string): boolean {
-  let folder = path
-  while (!existsSync(folder)) folder = dirname(folder)
-  try {
-    return execFileSync('git', ['-C', folder, 'rev-parse', '--is-inside-work-tree'], { stdio: 'pipe' }).toString().trim() === 'true'
-  } catch {
-    return false
-  }
-}
 if (insideGitRepo(out)) throw new Error('--out must be outside any git repository')
 if (existsSync(out)) throw new Error('--out already exists: each export is a new, frozen folder')
 

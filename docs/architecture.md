@@ -8,7 +8,7 @@ One Cloudflare Worker, `financial-planner`, with one D1 database.
 | `fetch` (Hono) | Login check on every request, and the API under `/api` | Skeleton |
 | `scheduled` | Daily bank sync at 06:00 London time | Planned |
 | Workflow | Bank sync, transfer matching and categorisation in batches | Planned |
-| D1 | All data and settings | Settings table only |
+| D1 | All data and settings | Schema ready |
 
 `wrangler.jsonc` is the definition of the project: it declares every binding the Worker has.
 
@@ -21,7 +21,7 @@ One Cloudflare Worker, `financial-planner`, with one D1 database.
 | `src/core` | Pure domain logic: forecast, spending and investments. See [calculations](calculations.md). It may not import the other folders |
 | `src/db` | Database queries |
 | `shared` | API contracts used by both the UI and the Worker |
-| `tools` | Run by hand, never deployed: the data export |
+| `tools` | Run by hand, never deployed: [export and import](importing.md) |
 | `migrations` | D1 schema |
 
 ## Design rules
