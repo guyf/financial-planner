@@ -28,5 +28,6 @@ One Cloudflare Worker, `financial-planner`, with one D1 database.
 - Calculations run in the Worker. Pages receive data that is ready to display.
 - Anything specific to one household (people, accounts, categories, rules) is data in D1, not code.
 - Money is stored as integer pence.
+- The Access policy decides who may sign in. The Worker checks that each request carries a valid token from that Access application.
 - Login fails closed: a Worker with missing Access settings refuses every request.
 - API errors returned to the browser carry no internal detail.

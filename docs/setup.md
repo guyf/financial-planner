@@ -29,7 +29,7 @@ After this, every push to `main` deploys. No GitHub Actions are involved. Until 
 
 ## 3. Turn on login
 
-1. Open the Worker → Settings → Domains & Routes, and enable Cloudflare Access for the `workers.dev` address. Check that its Access policy allows only your own email addresses.
+1. Open the Worker → Settings → Domains & Routes, and enable Cloudflare Access for the `workers.dev` address. Attach a policy that allows only your own email addresses. **This policy is the only list of who can use the app:** anyone it lets in can see all your data, so never allow "Everyone".
 2. Note your team domain (`https://<team>.cloudflareaccess.com`) and the application's Audience (AUD) tag.
 3. Under the Worker → Settings → Variables and Secrets, add these as **secrets**:
 
@@ -37,7 +37,6 @@ After this, every push to `main` deploys. No GitHub Actions are involved. Until 
 |---|---|
 | `ACCESS_TEAM_DOMAIN` | Your team domain, starting `https://` |
 | `ACCESS_AUD` | The AUD tag |
-| `ALLOWED_EMAILS` | Comma-separated list of who may sign in |
 
 For a custom domain, add it in the dashboard and make sure the Access application covers it. After your next deploy, check that the domain is still attached.
 

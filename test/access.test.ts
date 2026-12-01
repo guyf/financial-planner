@@ -5,7 +5,6 @@ import { authenticate } from '../src/worker/auth/access'
 const config = {
   ACCESS_TEAM_DOMAIN: 'https://example.cloudflareaccess.com',
   ACCESS_AUD: 'test-audience',
-  ALLOWED_EMAILS: 'alex@example.com, sam@example.com',
 }
 
 let keys: CryptoKeyPair
@@ -17,7 +16,7 @@ beforeAll(async () => {
 })
 
 interface TokenOptions {
-  email?: string
+  email?: string | null
   audience?: string
   issuer?: string
   expires?: string | null
@@ -25,7 +24,8 @@ interface TokenOptions {
 }
 
 async function token(options: TokenOptions = {}) {
-  const jwt = new SignJWT({ email: options.email ?? 'alex@example.com' })
+  const claims = options.email === null ? {} : { email: options.email ?? 'alex@example.com' }
+  const jwt = new SignJWT(claims)
     .setProtectedHeader({ alg: 'RS256' })
     .setAudience(options.audience ?? config.ACCESS_AUD)
     .setIssuer(options.issuer ?? config.ACCESS_TEAM_DOMAIN)
@@ -42,14 +42,14 @@ function check(jwt?: string, env: object = config, url = 'https://planner.exampl
 }
 
 describe('authenticate', () => {
-  it('accepts a valid token for an allowed email', async () => {
+  it('accepts a valid token and lower-cases the email', async () => {
     expect(await check(await token({ email: 'Sam@Example.com' }))).toEqual({
       ok: true,
       email: 'sam@example.com',
     })
   })
 
-  it.each(['ACCESS_TEAM_DOMAIN', 'ACCESS_AUD', 'ALLOWED_EMAILS'])('fails closed without %s', async (name) => {
+  it.each(['ACCESS_TEAM_DOMAIN', 'ACCESS_AUD'])('fails closed without %s', async (name) => {
     expect(await check(await token(), { ...config, [name]: '' })).toMatchObject({ ok: false, status: 503 })
   })
 
@@ -67,8 +67,8 @@ describe('authenticate', () => {
     expect(await check(await token(options()))).toMatchObject({ ok: false, status: 401 })
   })
 
-  it('refuses an email that is not on the list', async () => {
-    expect(await check(await token({ email: 'eve@example.com' }))).toMatchObject({ ok: false, status: 403 })
+  it('refuses a valid token with no email, such as a service token', async () => {
+    expect(await check(await token({ email: null }))).toMatchObject({ ok: false, status: 401 })
   })
 
   const bypass = { DEV_AUTH_BYPASS: 'true' }

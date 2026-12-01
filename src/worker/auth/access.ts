@@ -3,7 +3,7 @@ import type { Secrets } from '../env'
 
 export type AuthResult =
   | { ok: true; email: string }
-  | { ok: false; status: 401 | 403 | 503; message: string }
+  | { ok: false; status: 401 | 503; message: string }
 
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]'])
 const keySets = new Map<string, JWTVerifyGetKey>()
@@ -20,6 +20,7 @@ function remoteKeys(teamDomain: string): JWTVerifyGetKey {
 /**
  * Verifies the Cloudflare Access token on a request. Anything missing or
  * unexpected is refused, including an app that has not been configured yet.
+ * Who may sign in is decided by the Access application's policy alone.
  */
 export async function authenticate(
   request: Request,
@@ -36,11 +37,7 @@ export async function authenticate(
 
   const teamDomain = env.ACCESS_TEAM_DOMAIN?.replace(/\/+$/, '')
   const audience = env.ACCESS_AUD
-  const allowed = (env.ALLOWED_EMAILS ?? '')
-    .split(',')
-    .map((email) => email.trim().toLowerCase())
-    .filter(Boolean)
-  if (!teamDomain || !audience || allowed.length === 0) {
+  if (!teamDomain || !audience) {
     return { ok: false, status: 503, message: 'Login is not configured. See docs/setup.md.' }
   }
 
@@ -55,7 +52,8 @@ export async function authenticate(
       requiredClaims: ['exp'],
     })
     const email = typeof payload.email === 'string' ? payload.email.toLowerCase() : ''
-    if (!allowed.includes(email)) return { ok: false, status: 403, message: 'Not allowed.' }
+    // A signed-in person has an email. Service tokens do not, and are refused.
+    if (!email) return { ok: false, status: 401, message: 'Not signed in.' }
     return { ok: true, email }
   } catch {
     return { ok: false, status: 401, message: 'Not signed in.' }
