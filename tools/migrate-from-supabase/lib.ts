@@ -73,11 +73,16 @@ export function parseSource(envFile: string): Source {
 
 type Fetch = typeof fetch
 
+/** New secret keys go in `apikey` alone. Legacy keys are JWTs and are also sent as a bearer token. */
+function authHeaders(key: string): Record<string, string> {
+  return key.startsWith('sb_') ? { apikey: key } : { apikey: key, Authorization: `Bearer ${key}` }
+}
+
 async function get(source: Source, path: string, fetcher: Fetch, headers: Record<string, string> = {}) {
   const response = await fetcher(`${source.url}/rest/v1/${path}`, {
     method: 'GET',
     redirect: 'error',
-    headers: { apikey: source.key, Authorization: `Bearer ${source.key}`, ...headers },
+    headers: { ...authHeaders(source.key), ...headers },
   })
   // The response body is left out of errors: it can contain row data.
   if (!response.ok) throw new Error(`GET ${path.split('?')[0]} failed with HTTP ${response.status}`)

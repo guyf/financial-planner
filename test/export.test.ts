@@ -29,6 +29,19 @@ describe('fetchRows', () => {
     expect(await fetchRows(source, spec, server(25, { cap: 7 }).fetcher, 10)).toHaveLength(25)
   })
 
+  it.each([
+    ['sb_secret_example', null],
+    ['legacy-key', 'Bearer legacy-key'],
+  ])('sends %s the way that kind of key expects', async (key, authorization) => {
+    let sent = new Headers()
+    const { fetcher } = server(1)
+    await fetchRows({ ...source, key }, spec, async (input, init) => {
+      sent = new Headers(init?.headers)
+      return fetcher(input, init)
+    })
+    expect([sent.get('apikey'), sent.get('authorization')]).toEqual([key, authorization])
+  })
+
   it('fails if rows are missing', async () => {
     await expect(fetchRows(source, spec, server(5, { claim: 6 }).fetcher, 10)).rejects.toThrow('read 5 rows')
   })
