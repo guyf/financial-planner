@@ -18,9 +18,10 @@ One Cloudflare Worker, `financial-planner`, with one D1 database.
 |---|---|
 | `src/web` | React UI: display and input only |
 | `src/worker` | HTTP routes, login, and later workflows and integrations |
-| `src/core` | Pure domain logic (planned). It may not import the other folders |
+| `src/core` | Pure domain logic: forecast, spending and investments. See [calculations](calculations.md). It may not import the other folders |
 | `src/db` | Database queries |
 | `shared` | API contracts used by both the UI and the Worker |
+| `tools` | Run by hand, never deployed: the data export |
 | `migrations` | D1 schema |
 
 ## Design rules
