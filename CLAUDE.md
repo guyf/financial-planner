@@ -11,8 +11,8 @@ Household finance app: one Cloudflare Worker plus D1. See `docs/architecture.md`
 
 ## Deploys
 
-- A push to `main` deploys to production through Cloudflare Workers Builds. Work on a branch and open a pull request; the owner merges.
-- The build does not run D1 migrations. The owner runs `npm run db:migrate`. Keep migrations backward compatible, and update `EXPECTED_MIGRATION` in `src/db/schema-version.ts` with each new one.
+- A push to `main` deploys to production through Cloudflare Workers Builds. The owner works without pull requests: commit to `main` and push, after `npm run check` and `npm run scan` both pass.
+- The build does not run D1 migrations. The owner runs `npm run db:migrate`. Before pushing code that needs a new migration, ask the owner to run it. Keep migrations backward compatible, and update `EXPECTED_MIGRATION` in `src/db/schema-version.ts` with each new one.
 - Do not run `wrangler` commands with `--remote`, or log wrangler in. Review changes to `wrangler.jsonc`, package scripts and the lockfile carefully.
 
 ## Commands

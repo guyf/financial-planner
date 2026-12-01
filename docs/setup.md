@@ -56,7 +56,7 @@ npm run db:migrate
 npx wrangler logout
 ```
 
-When a change adds a migration, run it before merging. Migrations must keep working with the code already deployed. The home page says if the database needs migrating.
+When a change adds a migration, run it before that code reaches `main`. Migrations must keep working with the code already deployed. The home page says if the database needs migrating.
 
 ## Optional: limit what an AI assistant can reach
 
