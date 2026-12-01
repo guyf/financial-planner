@@ -13,7 +13,7 @@ function Variance({ pence }: { pence: number | null }) {
 export function SpendTable({ year, subtotals }: { year: number; subtotals: DashboardResponse['spend']['subtotals'] }) {
   const setBudget = useSetBudget()
   const line = (label: string, row: SubtotalRow, className: string, budget: React.ReactNode, variance = true) => (
-    <tr key={label} className={`border-t border-gray-100 ${className}`}>
+    <tr key={label} className={`border-t hover:bg-gray-50 ${className || 'border-gray-100 text-gray-700'}`}>
       <th scope="row" className="py-2 pl-4 pr-3 text-left font-medium">{label}</th>
       {row.months.map((pence, i) => <td key={MONTHS[i]} className="px-2 text-right">{amount(pence)}</td>)}
       <td className="px-2 text-right font-bold">{gbpFromPence(row.ytdPence)}</td>
@@ -27,18 +27,18 @@ export function SpendTable({ year, subtotals }: { year: number; subtotals: Dashb
       {setBudget.error && <p role="alert" className="text-xs text-red-600">{setBudget.error.message}</p>}
       <Card className="overflow-x-auto">
         <table className="w-full text-xs tabular-nums">
-          <thead className="bg-gray-50 text-gray-500">
+          <thead className="border-b border-gray-100 bg-gray-50 text-gray-400">
             <tr>
               <th className="py-2 pl-4 text-left">Type</th>
               {MONTHS.map((m) => <th key={m} className="px-2 text-right">{m}</th>)}
-              <th className="px-2 text-right">To date</th>
+              <th className="px-2 text-right text-gray-600">To date</th>
               <th className="px-2 text-right">Monthly budget</th>
               <th className="pl-2 pr-4 text-right">Under budget</th>
             </tr>
           </thead>
           <tbody>
             {subtotals.byType.map((row) =>
-              line(row.label, row, 'text-gray-700', row.monthlyBudgetPence !== null && (
+              line(row.label, row, '', row.monthlyBudgetPence !== null && (
                 <EditableMoney
                   pounds={row.monthlyBudgetPence / 100}
                   empty="Set budget"
@@ -47,8 +47,8 @@ export function SpendTable({ year, subtotals }: { year: number; subtotals: Dashb
                 />
               )),
             )}
-            {line('Total', subtotals.total, 'bg-gray-50 font-bold text-gray-900', amount(subtotals.total.monthlyBudgetPence ?? 0))}
-            {subtotals.capital && line(subtotals.capital.label, subtotals.capital, 'border-dashed text-gray-400', null, false)}
+            {line('Total', subtotals.total, 'border-t-2 border-gray-300 bg-gray-50 font-bold text-gray-900', amount(subtotals.total.monthlyBudgetPence ?? 0))}
+            {subtotals.capital && line(subtotals.capital.label, subtotals.capital, 'border-dashed border-gray-200 text-gray-400', null, false)}
           </tbody>
         </table>
       </Card>

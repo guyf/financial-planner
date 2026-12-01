@@ -6,7 +6,7 @@ import {
 import { CategorySelect } from './CategorySelect.tsx'
 import type { Lookups } from './lookups.ts'
 
-const button = 'rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-50 disabled:opacity-50'
+const button = 'rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-600 hover:border-gray-300 disabled:text-gray-400'
 
 export function Tools({ data }: { data: Lookups }) {
   const picker = useRef<HTMLInputElement>(null)
@@ -39,8 +39,7 @@ export function Tools({ data }: { data: Lookups }) {
   }
 
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-2">
+    <>
         {configured && waiting > 0 && <button type="button" className={button} disabled={busy} onClick={() => run(categoriseAll)}>Categorise {waiting} waiting</button>}
         {configured && canRetry && (
           <button type="button" className={button} disabled={busy} title="Tries again using what has been learned since last time"
@@ -66,13 +65,11 @@ export function Tools({ data }: { data: Lookups }) {
         <button type="button" className={button} disabled={busy} onClick={() => picker.current?.click()}>Upload Amazon orders</button>
         {!configured && <span className="text-xs text-amber-700">Categorisation is off until the ANTHROPIC_API_KEY secret is added.</span>}
         {status && <span role="status" className={`text-xs ${status.error ? 'text-red-600' : 'text-gray-500'}`}>{status.text}</span>}
-      </div>
-      <Categories data={data} />
-    </div>
+    </>
   )
 }
 
-function Categories({ data }: { data: Lookups }) {
+export function Categories({ data }: { data: Lookups }) {
   const add = useAddCategory()
   const remove = useDeleteCategory()
   const [draft, setDraft] = useState({ typeCode: data.categoryTypes[0]?.code ?? '', label: '' })
@@ -80,7 +77,7 @@ function Categories({ data }: { data: Lookups }) {
   const failed = add.error ?? remove.error
   return (
     <details className="text-xs text-gray-600">
-      <summary className="cursor-pointer text-gray-500">Manage categories</summary>
+      <summary className="inline-block cursor-pointer list-none rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm hover:border-gray-300">Categories</summary>
       <div className="mt-2 space-y-2 rounded-lg border border-gray-200 bg-white p-3">
         <form className="flex flex-wrap items-center gap-2" onSubmit={(e) => { e.preventDefault(); if (draft.label.trim()) add.mutate(draft, { onSuccess: () => setDraft({ ...draft, label: '' }) }) }}>
           <select aria-label="Type for the new category" className="rounded border border-gray-200 bg-white px-1.5 py-1" value={draft.typeCode} onChange={(e) => setDraft({ ...draft, typeCode: e.target.value })}>

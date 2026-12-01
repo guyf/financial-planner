@@ -17,10 +17,10 @@ export function expenditureRoutes(today: () => string, classifiers: (env: AppEnv
   return new Hono<HonoEnv>()
     .get('/expenditure', async (c) => c.json(await expenditure(c.env.DB, today(), classifiers(c.env) !== null)))
     .get('/transactions', async (c) => {
-      const { month, account, search, review } = c.req.query()
+      const { month, account, category, search, review } = c.req.query()
       if (month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new BadRequest()
       if ((search?.length ?? 0) > 100) throw new BadRequest()
-      return c.json(await transactionList(c.env.DB, { month, account, search, review: review === '1' }))
+      return c.json(await transactionList(c.env.DB, { month, account, category, search, review: review === '1' }))
     })
     .patch('/transactions/:id/category', async (c) => {
       const { categoryId } = await readBody(c.req, setCategorySchema)

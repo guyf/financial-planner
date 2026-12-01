@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useBankStatus, useConnectBank, useRefreshSpending, useStartSync } from '../../lib/api.ts'
 
-const button = 'rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-600 hover:bg-gray-50 disabled:opacity-50'
+const button = 'rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-600 hover:border-gray-300 disabled:text-gray-400'
 const WARN_DAYS = 14
 
 const when = (iso: string) =>
@@ -29,23 +29,23 @@ export function BankBar() {
   const daysLeft = data.consentExpiresAt ? Math.ceil((Date.parse(data.consentExpiresAt) - Date.now()) / 86_400_000) : null
   const failed = sync.error ?? connect.error
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
+    <>
       {connected && <button type="button" className={button} disabled={running || sync.isPending} onClick={() => sync.mutate(undefined)}>{running ? 'Syncing…' : 'Sync now'}</button>}
       <button type="button" className={button} disabled={connect.isPending}
         onClick={() => connect.mutate(undefined, { onSuccess: ({ url }) => window.location.assign(url) })}>
         {connected ? 'Reconnect bank' : 'Connect bank'}
       </button>
       {run && !running && (
-        <span className={run.status === 'success' ? '' : 'text-amber-700'}>
+        <span className={`text-xs ${run.status === 'success' ? 'text-gray-400' : 'text-amber-700'}`}>
           Last sync {when(run.startedAt)}: {run.status === 'success' ? `${run.added ?? 0} new` : (run.error ?? run.status)}
         </span>
       )}
       {daysLeft !== null && daysLeft <= WARN_DAYS && (
-        <span role="alert" className="text-amber-700">
+        <span role="alert" className="text-xs text-amber-700">
           {daysLeft > 0 ? `Bank permission runs out in ${daysLeft} day${daysLeft === 1 ? '' : 's'}. Reconnect to keep syncing.` : 'Bank permission has run out. Reconnect to keep syncing.'}
         </span>
       )}
-      {failed && <span role="alert" className="text-red-600">{failed.message}</span>}
-    </div>
+      {failed && <span role="alert" className="text-xs text-red-600">{failed.message}</span>}
+    </>
   )
 }

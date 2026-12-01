@@ -239,6 +239,8 @@ export type AssignAccounts = z.infer<typeof assignAccountsSchema>
 
 export interface DashboardResponse {
   year: number
+  /** In the household's order, which decides each type's colour. */
+  categoryTypeCodes: string[]
   monthsElapsed: number
   spend: {
     ytdExCapitalPence: number

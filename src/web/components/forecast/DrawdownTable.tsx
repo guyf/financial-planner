@@ -55,7 +55,7 @@ export function DrawdownTable({ rows, rules, assumptions }: {
   assumptions: ForecastAssumptions
 }) {
   return (
-    <Card className="overflow-hidden">
+    <Card className="overflow-hidden shadow-sm">
       <div className="border-b border-gray-100 px-5 py-4">
         <h2 className="mb-2 text-sm font-semibold text-gray-700">Annual drawdown</h2>
         <ul className="space-y-0.5 text-xs text-gray-500">

@@ -26,7 +26,7 @@ export function PerformanceCharts({ performance }: { performance: InvestmentsRes
   const { accounts, cumulative, byAccount } = performance
   return (
     <div className="space-y-6">
-      <Card className="p-5">
+      <Card className="p-5 shadow-sm">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h2 className="text-sm font-semibold text-gray-700">Cumulative performance, all accounts</h2>
           <Returns stats={performance.stats} />

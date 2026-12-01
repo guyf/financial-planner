@@ -4,17 +4,17 @@ import { SpendTable } from '../components/dashboard/SpendTable.tsx'
 import { TopCategories } from '../components/dashboard/TopCategories.tsx'
 import { ForecastChart } from '../components/forecast/ForecastChart.tsx'
 import { NotSetUp } from '../components/NotSetUp.tsx'
-import { Card, Message } from '../components/ui.tsx'
+import { Message } from '../components/ui.tsx'
 import { useDashboard } from '../lib/api.ts'
 import { gbpFromPence } from '../lib/format.ts'
 
-function Headline({ title, pence, note }: { title: string; pence: number; note: string }) {
+function Headline({ title, pence, note, highlight }: { title: string; pence: number; note: string; highlight?: boolean }) {
   return (
-    <Card className="p-6">
+    <div className={`rounded-xl border p-6 ${highlight ? 'border-indigo-200 bg-indigo-50' : 'border-gray-200 bg-white'}`}>
       <p className="mb-1 text-sm font-medium text-gray-500">{title}</p>
-      <p className="text-3xl font-bold text-gray-900">{gbpFromPence(pence)}</p>
+      <p className={`text-3xl font-bold ${highlight ? 'text-indigo-700' : 'text-gray-900'}`}>{gbpFromPence(pence)}</p>
       <p className="mt-1 text-xs text-gray-400">{note}</p>
-    </Card>
+    </div>
   )
 }
 
@@ -28,11 +28,11 @@ export default function DashboardPage() {
     <div className="space-y-8">
       <h1 className="text-lg font-semibold text-gray-800">Budget</h1>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Headline title={`${data.year} to date`} pence={spend.ytdExCapitalPence} note={`${data.monthsElapsed} complete months${capital}`} />
-        <Headline title={`${data.year} projected`} pence={spend.projectedExCapitalPence} note={`Full-year estimate${capital}`} />
+        <Headline title={`${data.year} year to date`} pence={spend.ytdExCapitalPence} note={`${data.monthsElapsed} complete months${capital}`} />
+        <Headline highlight title={`${data.year} projected`} pence={spend.projectedExCapitalPence} note={`Full-year estimate${capital}`} />
       </div>
       <SpendTable year={data.year} subtotals={spend.subtotals} />
-      <TopCategories year={data.year} categories={spend.topCategories} />
+      <TopCategories year={data.year} categories={spend.topCategories} typeCodes={data.categoryTypeCodes} />
 
       {data.netWorth.length > 0 && (
         <section className="space-y-4">

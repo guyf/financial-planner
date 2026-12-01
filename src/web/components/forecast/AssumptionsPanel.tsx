@@ -6,12 +6,10 @@ type Ready = Extract<ForecastResponse, { status: 'ready' }>
 
 const WRAPPER_NAMES = { bond: 'Bond', isa: 'ISA', gia: 'GIA', sipp: 'SIPP', jisa: 'Junior ISAs' } as const
 
-function Section({ title, note, children }: { title: string; note?: React.ReactNode; children: React.ReactNode }) {
+function Section({ title, children }: { title?: string; children: React.ReactNode }) {
   return (
-    <div className="border-t border-gray-100 pt-4 first:border-0 first:pt-0">
-      <p className="mb-3 text-xs font-medium uppercase tracking-wide text-gray-400">
-        {title} {note && <span className="ml-2 font-normal normal-case">{note}</span>}
-      </p>
+    <div className={title ? 'border-t border-gray-100 pt-4' : '!mt-3'}>
+      {title && <p className="mb-3 text-xs font-medium uppercase tracking-wide text-gray-400">{title}</p>}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-6">{children}</div>
     </div>
   )
@@ -28,8 +26,16 @@ export function AssumptionsPanel({ result, assumptions, whatIf, onAssumptions, o
   const set = (key: keyof ForecastAssumptions) => (value: number) => onAssumptions({ ...assumptions, [key]: value })
   const { inflation } = result
   return (
-    <Card className="space-y-5 p-5">
-      <Section title="Portfolio" note={<>Total {shortGbp(result.totalPortfolio)}</>}>
+    <Card className="space-y-5 p-5 shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold text-gray-700">Portfolio</h2>
+        <span className="text-xs text-gray-400">
+          Total: <span className="font-medium text-gray-600">{shortGbp(result.totalPortfolio)}</span>
+          <span className="mx-3 text-gray-300">·</span>
+          Drawdown order: Cash → GIA and bond → remaining GIA → SIPP → ISA
+        </span>
+      </div>
+      <Section>
         <Fact label="Cash reserves" value={gbp(result.balances.cash)} />
         {(Object.keys(WRAPPER_NAMES) as (keyof typeof WRAPPER_NAMES)[]).map((key) => (
           <Fact

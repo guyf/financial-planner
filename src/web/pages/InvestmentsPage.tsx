@@ -24,7 +24,9 @@ export default function InvestmentsPage() {
       <div className="border-b border-gray-200">
         <Tabs tabs={[...TABS]} value={tab} onChange={setTab} />
       </div>
-      <Upload />
+      <div className="-mt-5 flex flex-col items-end [&>div]:w-full [&>div>div:first-child]:justify-end">
+        <Upload />
+      </div>
       {data.statements.length === 0 && <Message>No investment statements yet.</Message>}
       {data.statements.length > 0 && tab === 'summary' && (
         <>

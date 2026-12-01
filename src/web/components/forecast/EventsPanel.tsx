@@ -32,7 +32,7 @@ export function EventsPanel({ startYear, years }: { startYear: number; years: nu
   const failed = error ?? add.error ?? change.error ?? remove.error
 
   return (
-    <Card className="overflow-x-auto">
+    <Card className="overflow-x-auto shadow-sm">
       <div className="px-4 py-2.5">
         <h2 className="text-sm font-semibold text-gray-700">Financial events</h2>
         <p className="text-xs text-gray-400">One-off amounts. Positive is money in, negative is money out.</p>

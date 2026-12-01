@@ -31,6 +31,7 @@ export const MAX_ROWS = 2_000
 export interface Filter {
   month?: string
   account?: string
+  category?: string
   search?: string
   review?: boolean
 }
@@ -53,6 +54,10 @@ export async function listTransactions(db: D1Database, filter: Filter) {
   if (filter.account) {
     where.push('a.label = ?')
     values.push(filter.account)
+  }
+  if (filter.category) {
+    where.push('t.category_id = ?')
+    values.push(filter.category)
   }
   if (filter.search) {
     // The wildcard characters in what was typed are matched as themselves.

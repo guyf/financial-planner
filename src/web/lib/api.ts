@@ -95,10 +95,11 @@ export const useSaveStatements = () =>
 export const useExpenditure = () =>
   useQuery({ queryKey: ['expenditure'], queryFn: () => request<ExpenditureResponse>('GET', '/expenditure') })
 
-export function useTransactions(filter: { month?: string; account?: string; search?: string; review?: boolean }) {
+export function useTransactions(filter: { month?: string; account?: string; category?: string; search?: string; review?: boolean }) {
   const query = new URLSearchParams()
   if (filter.month) query.set('month', filter.month)
   if (filter.account) query.set('account', filter.account)
+  if (filter.category) query.set('category', filter.category)
   if (filter.search) query.set('search', filter.search)
   if (filter.review) query.set('review', '1')
   return useQuery({

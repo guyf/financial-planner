@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { gbp } from '../lib/format.ts'
 
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-xl border border-gray-200 bg-white shadow-sm ${className}`}>{children}</div>
+  return <div className={`rounded-xl border border-gray-200 bg-white ${className}`}>{children}</div>
 }
 
 export function Message({ children, tone = 'muted' }: { children: ReactNode; tone?: 'muted' | 'error' }) {

@@ -73,6 +73,11 @@ describe('listing', () => {
     expect([balances.refund, balances.whole]).toEqual([25_530, 15_500])
   })
 
+  it('filters by category', async () => {
+    const rows = (await list('category=tax')).transactions
+    expect(rows.map((t) => t.id)).toEqual(['part'])
+  })
+
   it('treats wildcard characters in a search as ordinary text', async () => {
     expect((await list('search=%25')).transactions).toEqual([])
     expect((await call('GET', '/transactions?month=2030-13')).status).toBe(400)

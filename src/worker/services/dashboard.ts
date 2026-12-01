@@ -27,6 +27,7 @@ export async function dashboard(db: D1Database, today: string): Promise<Dashboar
 
   return {
     year: spend.year,
+    categoryTypeCodes: types.map((t) => t.code),
     monthsElapsed: spend.monthsElapsed,
     spend: {
       ytdExCapitalPence: spend.ytd.totalExCapitalPence,

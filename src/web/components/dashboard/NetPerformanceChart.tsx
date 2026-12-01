@@ -11,7 +11,7 @@ export function NetPerformanceChart({ year, performance }: { year: number; perfo
   const { accounts, rows } = performance
   if (rows.length < 2) return null
   return (
-    <Card className="p-5">
+    <Card className="p-5 shadow-sm">
       <h2 className="text-sm font-semibold text-gray-700">Investment gain less spending — {year}</h2>
       <p className="mb-4 text-xs text-gray-400">
         Gain since 1 January by account, leaving out deposits and withdrawals, set against spending. The line is the difference.

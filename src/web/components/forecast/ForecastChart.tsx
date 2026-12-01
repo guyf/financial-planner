@@ -26,7 +26,7 @@ export function ForecastChart({ rows, pensions }: { rows: ScenarioRow[]; pension
   if (!last) return null
   const pensionYears = [...new Set(pensions.map((p) => p.startYear))].filter((y) => y >= rows[0]!.year && y <= last.year)
   return (
-    <Card className="p-5">
+    <Card className="p-5 shadow-sm">
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-gray-700">Net worth forecast</h2>
         <span className={`text-sm font-semibold ${last.netWorth >= 0 ? 'text-green-600' : 'text-red-600'}`}>

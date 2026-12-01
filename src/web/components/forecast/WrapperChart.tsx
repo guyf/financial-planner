@@ -13,7 +13,7 @@ const TICK = { fontSize: 11, fill: '#6b7280' }
 
 export function WrapperChart({ rows }: { rows: ScenarioRow[] }) {
   return (
-    <Card className="p-5">
+    <Card className="p-5 shadow-sm">
       <h2 className="mb-4 text-sm font-semibold text-gray-700">Wrapper balances</h2>
       <ResponsiveContainer width="100%" height={280}>
         <BarChart data={rows} margin={{ top: 5, right: 20, left: 10, bottom: 0 }}>
