@@ -1,12 +1,15 @@
 import { Hono } from 'hono'
 import { authenticate } from './auth/access'
+import { BadRequest } from './body'
+import { todayInLondon } from './clock'
 import type { AppEnv } from './env'
 import { health } from './routes/health'
+import { plannerRoutes } from './routes/planner'
 import { isCrossSiteWrite, withSecurityHeaders } from './security'
 
 export type HonoEnv = { Bindings: AppEnv; Variables: { email: string } }
 
-export function createApp({ isDevBuild }: { isDevBuild: boolean }) {
+export function createApp({ isDevBuild, today = todayInLondon }: { isDevBuild: boolean; today?: () => string }) {
   const app = new Hono<HonoEnv>()
 
   app.use(async (c, next) => {
@@ -24,10 +27,12 @@ export function createApp({ isDevBuild }: { isDevBuild: boolean }) {
   })
 
   app.route('/api/health', health)
+  app.route('/api', plannerRoutes(today))
   app.all('/api/*', (c) => c.json({ error: 'Not found' }, 404))
   app.all('*', (c) => c.env.ASSETS.fetch(c.req.raw))
 
   app.onError((error, c) => {
+    if (error instanceof BadRequest) return c.json({ error: 'That request was not valid' }, 400)
     // Details go to the Worker logs, never to the browser.
     console.error(error)
     return c.json({ error: 'Something went wrong' }, 500)

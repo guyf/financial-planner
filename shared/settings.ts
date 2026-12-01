@@ -2,8 +2,10 @@
 import { z } from 'zod'
 
 const pensionSchema = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('state'), startYear: z.int(), annualAmount: z.number() }),
-  z.strictObject({ kind: z.literal('deferred'), startYear: z.int(), baseAmount: z.number(), baseYear: z.int() }),
+  z.strictObject({ kind: z.literal('state'), name: z.string().optional(), startYear: z.int(), annualAmount: z.number() }),
+  z.strictObject({
+    kind: z.literal('deferred'), name: z.string().optional(), startYear: z.int(), baseAmount: z.number(), baseYear: z.int(),
+  }),
 ])
 
 export const householdSchema = z.strictObject({
@@ -26,8 +28,8 @@ export const forecastAssumptionsSchema = z.strictObject({
   cgtAllowance: z.number(),
   incomeTaxAllowance: z.number(),
   bondAnnualAllowance: z.number(),
-  inflationLookbackYears: z.int(),
-  statePensionUprating: z.number(),
+  inflationLookbackYears: z.int().min(5).max(25),
+  statePensionUprating: z.number().min(0).max(1),
 })
 
 export type ForecastAssumptions = z.infer<typeof forecastAssumptionsSchema>

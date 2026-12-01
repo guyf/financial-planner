@@ -1,31 +1,52 @@
-import { useEffect, useState } from 'react'
-import { healthSchema, type Health } from '../../shared/health.ts'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { lazy, Suspense } from 'react'
+import { BrowserRouter, Link, NavLink, Route, Routes } from 'react-router-dom'
+import { Message } from './components/ui.tsx'
+
+// Each page is loaded when first visited, which keeps the first load small.
+const DashboardPage = lazy(() => import('./pages/DashboardPage.tsx'))
+const PlanningPage = lazy(() => import('./pages/PlanningPage.tsx'))
+
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } })
+
+const PAGES = [
+  { path: '/', label: 'Dashboard' },
+  { path: '/planning', label: 'Planning' },
+]
+
+function Navigation() {
+  return (
+    <nav className="sticky top-0 z-40 border-b border-gray-200 bg-white shadow-sm">
+      <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-4 sm:px-6">
+        <Link to="/" className="mr-4 text-lg font-extrabold tracking-tight text-gray-900">Financial Planner</Link>
+        {PAGES.map((page) => (
+          <NavLink key={page.path} to={page.path} end
+            className={({ isActive }) => `rounded-lg px-3 py-1.5 text-sm font-medium ${isActive ? 'bg-indigo-100 text-indigo-700' : 'text-gray-500 hover:bg-gray-100'}`}>
+            {page.label}
+          </NavLink>
+        ))}
+      </div>
+    </nav>
+  )
+}
 
 export function App() {
-  const [health, setHealth] = useState<Health | 'error' | null>(null)
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then(async (response) => {
-        if (!response.ok) throw new Error(`HTTP ${response.status}`)
-        setHealth(healthSchema.parse(await response.json()))
-      })
-      .catch(() => setHealth('error'))
-  }, [])
-
   return (
-    <main className="mx-auto max-w-xl p-8">
-      <h1 className="text-2xl font-semibold">Financial Planner</h1>
-      <p className="mt-4 text-gray-600">
-        {health === null && 'Checking…'}
-        {health === 'error' && 'The API is not responding. Reload to sign in again.'}
-        {health && health !== 'error' && (
-          <>
-            Signed in as {health.user}.{' '}
-            {health.database === 'ok' ? 'Database ready.' : 'The database needs migrating.'}
-          </>
-        )}
-      </p>
-    </main>
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <div className="min-h-screen bg-gray-50">
+          <Navigation />
+          <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+            <Suspense fallback={<Message>Loading…</Message>}>
+              <Routes>
+                <Route path="/" element={<DashboardPage />} />
+                <Route path="/planning" element={<PlanningPage />} />
+                <Route path="*" element={<Message>That page does not exist.</Message>} />
+              </Routes>
+            </Suspense>
+          </main>
+        </div>
+      </BrowserRouter>
+    </QueryClientProvider>
   )
 }

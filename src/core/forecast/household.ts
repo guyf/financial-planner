@@ -4,9 +4,9 @@ import type { Income, Rules } from './types.ts'
 
 export type Pension =
   /** A state pension: a known amount in today's money, uprated by a chosen share of inflation. */
-  | { kind: 'state'; startYear: number; annualAmount: number }
+  | { kind: 'state'; name?: string; startYear: number; annualAmount: number }
   /** A deferred defined benefit pension: an old amount, revalued in line with inflation. */
-  | { kind: 'deferred'; startYear: number; baseAmount: number; baseYear: number }
+  | { kind: 'deferred'; name?: string; startYear: number; baseAmount: number; baseYear: number }
 
 export interface Household {
   pensions: Pension[]

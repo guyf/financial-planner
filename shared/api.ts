@@ -1,0 +1,120 @@
+// What the UI sends to the API, and what it gets back.
+// Spending amounts are whole pence. Investment and forecast amounts are pounds.
+import { z } from 'zod'
+import type { NetGainRow } from '../src/core/investments/performance.ts'
+import type { AccountRef } from '../src/core/investments/snapshot.ts'
+import type { NetWorthYear } from '../src/core/investments/summary.ts'
+import type { InvestmentWrapper, WrapperTotal } from '../src/core/forecast/portfolio.ts'
+import type { ScenarioRow } from '../src/core/forecast/scenarios.ts'
+import type { Balances, Rules } from '../src/core/forecast/types.ts'
+import type { SubtotalRow } from '../src/core/spend/dashboard.ts'
+import { forecastAssumptionsSchema, type ForecastAssumptions } from './settings.ts'
+
+export type { ForecastAssumptions, NetWorthYear, ScenarioRow, SubtotalRow }
+
+const money = z.number().min(-1e10).max(1e10)
+const pence = z.int().min(-1e12).max(1e12)
+
+/** Temporary changes that shape one forecast and are never saved. */
+export const whatIfSchema = z.strictObject({
+  inflationRate: z.number().min(-10).max(30).optional(),
+  annualExpenditure: money.min(0).optional(),
+  giaAddition: money.min(0).optional(),
+  useJisas: z.boolean().optional(),
+  /** Today's value of a deferred pension, by its position in the list. */
+  pensionTodayValues: z.record(z.string(), money.min(0)).optional(),
+})
+export type WhatIf = z.infer<typeof whatIfSchema>
+
+export const forecastRequestSchema = z.strictObject({
+  /** Assumptions being edited, used in place of the saved ones. */
+  assumptions: forecastAssumptionsSchema.optional(),
+  whatIf: whatIfSchema.default({}),
+})
+export type ForecastRequest = z.input<typeof forecastRequestSchema>
+
+export interface PensionView {
+  name: string
+  kind: 'state' | 'deferred'
+  startYear: number
+  /** Annual amount in today's money. */
+  todayValue: number
+  /** What it will be worth in its first year at the working inflation rate. */
+  valueAtStart: number
+  base: { amount: number; year: number } | null
+}
+
+export type ForecastResponse =
+  | { status: 'not-set-up'; missing: string[] }
+  | {
+      status: 'ready'
+      startYear: number
+      assumptions: ForecastAssumptions
+      inflation: { historicAverage: number; fromYear: number; toYear: number; workingRate: number }
+      /** Spending used in the forecast, and this year's projection that it defaults to. */
+      annualExpenditure: number
+      projectedExpenditure: number
+      useJisas: boolean
+      giaAddition: number
+      /** Opening balances, before any what-if addition. */
+      balances: Balances
+      totalPortfolio: number
+      wrappers: Record<InvestmentWrapper, WrapperTotal>
+      /** Investment accounts with no wrapper set. They are left out of the forecast. */
+      unassignedAccounts: string[]
+      pensions: PensionView[]
+      rules: Rules
+      rows: ScenarioRow[]
+    }
+
+export interface DashboardResponse {
+  year: number
+  monthsElapsed: number
+  spend: {
+    ytdExCapitalPence: number
+    ytdCapitalPence: number
+    projectedExCapitalPence: number
+    subtotals: {
+      byType: (SubtotalRow & { code: string; label: string })[]
+      total: SubtotalRow
+      capital: (SubtotalRow & { label: string }) | null
+    }
+    topCategories: {
+      label: string
+      typeCode: string
+      spentPence: number
+      monthlyAveragePence: number
+      share: number | null
+    }[]
+  }
+  netWorth: NetWorthYear[]
+  netPerformance: { accounts: AccountRef[]; rows: NetGainRow[] }
+  forecast: ForecastResponse
+}
+
+export const budgetSchema = z.strictObject({ monthlyBudgetPence: pence.min(0) })
+
+export const enteredTaxSchema = z.strictObject({
+  taxYear: z.string().regex(/^\d{4}\/\d{2}$/),
+  amountPence: pence.min(0),
+})
+
+const eventFields = {
+  year: z.int().min(1900).max(2200),
+  description: z.string().trim().min(1).max(200),
+  amountPence: pence.refine((v) => v !== 0, 'An event needs an amount'),
+  categoryId: z.string().min(1).nullable(),
+}
+export const newEventSchema = z.strictObject(eventFields)
+export const eventChangesSchema = z.strictObject({
+  amountPence: eventFields.amountPence.optional(),
+  categoryId: eventFields.categoryId.optional(),
+})
+export type NewEvent = z.infer<typeof newEventSchema>
+export type EventChanges = z.infer<typeof eventChangesSchema>
+
+export interface EventsResponse {
+  events: (NewEvent & { id: string; actualPence: number | null })[]
+  /** Categories an event can be linked to, to show what was actually paid. */
+  linkableCategories: { id: string; label: string }[]
+}

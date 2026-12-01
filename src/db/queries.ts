@@ -97,13 +97,35 @@ export async function planningEvents(db: D1Database) {
   )
 }
 
+/** A setting's value, or null if it has not been set. */
 async function setting(db: D1Database, key: string): Promise<unknown> {
   const value = await db.prepare('select value from settings where key = ?').bind(key).first<string>('value')
-  if (value === null) throw new Error(`The ${key} setting is missing`)
-  return JSON.parse(value)
+  return value === null ? null : JSON.parse(value)
 }
 
-export const household = async (db: D1Database) => householdSchema.parse(await setting(db, 'household'))
+export async function household(db: D1Database) {
+  const value = await setting(db, 'household')
+  return value === null ? null : householdSchema.parse(value)
+}
 
-export const forecastAssumptions = async (db: D1Database) =>
-  forecastAssumptionsSchema.parse(await setting(db, 'forecast_assumptions'))
+export async function forecastAssumptions(db: D1Database) {
+  const value = await setting(db, 'forecast_assumptions')
+  return value === null ? null : forecastAssumptionsSchema.parse(value)
+}
+
+/** Tax typed in by hand, as a household total per tax year. */
+export async function enteredTax(db: D1Database) {
+  return all<{ taxYear: string; amountPence: number }>(
+    db,
+    `select tax_year as taxYear, cgt_paid_pence + income_tax_paid_pence as amountPence
+     from investment_tax_entries where person = 'Total' order by tax_year`,
+  )
+}
+
+export async function capitalCategories(db: D1Database) {
+  return all<{ id: string; label: string }>(
+    db,
+    `select c.id, c.label from categories c join category_types t on t.code = c.type_code
+     where t.is_capital = 1 order by c.sort_order, c.label`,
+  )
+}

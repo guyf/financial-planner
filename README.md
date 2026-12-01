@@ -2,7 +2,7 @@
 
 A self-hosted household finance app that runs entirely on Cloudflare: one Worker, one D1 database, and Cloudflare Access for login.
 
-**Status: early rebuild.** The signed-in skeleton, database schema and core calculations (forecast, spending and investments) are done. The API and pages that use them are still to come.
+**Status: early rebuild.** The Dashboard and Planning pages work, with their API, database and calculations. The Investments and Expenditure pages, bank sync, categorisation and statement uploads are still to come.
 
 ## Run it locally
 
@@ -13,7 +13,7 @@ npm run db:migrate:local
 npm run dev
 ```
 
-`npm run check` runs the type check, lint and tests.
+`npm run check` runs the type check, lint and tests. To keep the local database outside the repository, for example when it holds real data, set `PLANNER_LOCAL_STATE` to a folder.
 
 ## Deploy your own
 

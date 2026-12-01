@@ -4,11 +4,11 @@ One Cloudflare Worker, `financial-planner`, with one D1 database.
 
 | Part | Job | Status |
 |---|---|---|
-| Static assets | React UI | Skeleton |
-| `fetch` (Hono) | Login check on every request, and the API under `/api` | Skeleton |
+| Static assets | React UI | Dashboard and Planning pages |
+| `fetch` (Hono) | Login check on every request, and the API under `/api` | Dashboard, forecast and events |
 | `scheduled` | Daily bank sync at 06:00 London time | Planned |
 | Workflow | Bank sync, transfer matching and categorisation in batches | Planned |
-| D1 | All data and settings | Schema ready |
+| D1 | All data and settings | In use |
 
 `wrangler.jsonc` is the definition of the project: it declares every binding the Worker has.
 
