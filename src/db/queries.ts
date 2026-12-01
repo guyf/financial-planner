@@ -1,5 +1,5 @@
 // Reads rows from D1 in the shapes the core calculations take.
-import { forecastAssumptionsSchema, householdSchema, managerNamesSchema, statementAliasesSchema } from '../../shared/settings.ts'
+import { forecastAssumptionsSchema, householdSchema, incomeSchema, managerNamesSchema, statementAliasesSchema } from '../../shared/settings.ts'
 import type { InvestmentWrapper } from '../core/forecast/portfolio.ts'
 import type { Snapshot } from '../core/investments/snapshot.ts'
 import type { CategoryType, MonthlyRow, Transaction } from '../core/spend/types.ts'
@@ -106,6 +106,11 @@ async function setting(db: D1Database, key: string): Promise<unknown> {
 export async function household(db: D1Database) {
   const value = await setting(db, 'household')
   return value === null ? null : householdSchema.parse(value)
+}
+
+export async function income(db: D1Database) {
+  const value = await setting(db, 'income')
+  return value === null ? null : incomeSchema.parse(value)
 }
 
 export async function forecastAssumptions(db: D1Database) {

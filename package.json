@@ -18,7 +18,8 @@
     "scan": "node scripts/scan.mjs --history",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate": "wrangler d1 migrations apply DB --remote",
-    "prepare": "git config core.hooksPath .githooks || true"
+    "prepare": "git config core.hooksPath .githooks || true",
+    "setup:profile": "node tools/setup/apply-profile.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.15.0",

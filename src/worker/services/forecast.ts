@@ -8,6 +8,7 @@ import { portfolioByWrapper } from '../../core/forecast/portfolio.ts'
 import { runScenarios } from '../../core/forecast/scenarios.ts'
 import type { Income } from '../../core/forecast/types.ts'
 import { buildDashboard } from '../../core/spend/dashboard.ts'
+import { plannedAnnualPence } from '../../core/spend/planned.ts'
 import { balancePence } from '../../core/spend/rules.ts'
 import type { Transaction } from '../../core/spend/types.ts'
 import * as queries from '../../db/queries.ts'
@@ -34,9 +35,13 @@ function pensionViews(
   })
 }
 
-/** What this year's day-to-day spending is on course to be, in pounds. */
+/**
+ * What this year's day-to-day spending is on course to be, in pounds. With no transactions at all, for example
+ * when no bank is connected, it is the household's own monthly budgets over a year.
+ */
 export async function projectedSpend(db: D1Database, today: string): Promise<number> {
   const [rows, { types, budgetsPence }] = await Promise.all([queries.monthlyRows(db), queries.categoryTypes(db)])
+  if (rows.length === 0) return plannedAnnualPence(types, budgetsPence) / 100
   return buildDashboard({ rows, asOf: today, categoryTypes: types, budgetsPence }).projectedExCapitalPence / 100
 }
 

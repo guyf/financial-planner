@@ -1,16 +1,18 @@
 import type { DashboardResponse } from '../../../shared/api.ts'
 import { buildPerformance, netOfSpending } from '../../core/investments/performance.ts'
 import { buildDashboard } from '../../core/spend/dashboard.ts'
+import { plannedAnnualPence } from '../../core/spend/planned.ts'
 import * as queries from '../../db/queries.ts'
 import { forecast } from './forecast.ts'
 import { taxYearsAndNetWorth } from './investments.ts'
 
 export async function dashboard(db: D1Database, today: string): Promise<DashboardResponse> {
-  const [rows, { types, budgetsPence }, snapshots, accounts] = await Promise.all([
+  const [rows, { types, budgetsPence }, snapshots, accounts, income] = await Promise.all([
     queries.monthlyRows(db),
     queries.categoryTypes(db),
     queries.snapshots(db),
     queries.investmentAccounts(db),
+    queries.income(db),
   ])
   const spend = buildDashboard({ rows, asOf: today, categoryTypes: types, budgetsPence })
   const label = (code: string) => types.find((t) => t.code === code)?.label ?? code
@@ -25,14 +27,20 @@ export async function dashboard(db: D1Database, today: string): Promise<Dashboar
     spend.year,
   )
 
+  // Before any transactions exist, the figures come from the household's own budgets.
+  const planned = rows.length === 0
+  const plannedAnnual = plannedAnnualPence(types, budgetsPence)
   return {
     year: spend.year,
     categoryTypeCodes: types.map((t) => t.code),
     monthsElapsed: spend.monthsElapsed,
     spend: {
+      source: planned ? 'budget' : 'transactions',
+      plannedMonthlyPence: Math.round(plannedAnnual / 12),
+      monthlyIncomePence: income?.monthlyTakeHomePence ?? null,
       ytdExCapitalPence: spend.ytd.totalExCapitalPence,
       ytdCapitalPence: spend.ytd.capitalPence,
-      projectedExCapitalPence: spend.projectedExCapitalPence,
+      projectedExCapitalPence: planned ? plannedAnnual : spend.projectedExCapitalPence,
       subtotals: {
         byType: spend.subtotals.byType.map(({ type, ...row }) => ({ ...row, code: type, label: label(type) })),
         total: spend.subtotals.total,

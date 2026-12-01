@@ -26,3 +26,6 @@ private/
 # Local tool settings
 .claude/
 .mcp.json
+
+# Answers and generated SQL from guided setup (personal)
+.planner/

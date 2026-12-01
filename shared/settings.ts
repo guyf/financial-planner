@@ -39,3 +39,6 @@ export const statementAliasesSchema = z.record(z.string(), z.record(z.string(), 
 
 /** Manager keys to the names shown on screen. */
 export const managerNamesSchema = z.record(z.string(), z.string())
+
+/** What the household says it takes home each month. Shown beside the budget when there is no bank data. */
+export const incomeSchema = z.strictObject({ monthlyTakeHomePence: z.int().min(0).max(1e12) })

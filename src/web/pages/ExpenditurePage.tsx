@@ -64,6 +64,11 @@ export default function ExpenditurePage() {
         <BankBar />
       </div>
       <Categories data={data} />
+      {data.months.length === 0 && (
+        <p className="text-sm text-gray-500">
+          No transactions yet. Without a bank connection, the dashboard and forecast use the monthly budgets from your setup.
+        </p>
+      )}
       {searching && <SearchResults data={data} filters={{ search, review, category, month }} account={label} showTransfers={showTransfers} />}
       {listing && !searching && <Months key={`${tab}-${month}`} data={data} account={label} only={month || undefined} showTransfers={showTransfers} />}
       {kind === 'breakdown' && <Breakdown data={data} />}

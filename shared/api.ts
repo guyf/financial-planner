@@ -243,6 +243,12 @@ export interface DashboardResponse {
   categoryTypeCodes: string[]
   monthsElapsed: number
   spend: {
+    /** Where the spending figures come from: transactions, or the household's budgets when there are none. */
+    source: 'transactions' | 'budget'
+    /** The monthly total of the day-to-day budgets. */
+    plannedMonthlyPence: number
+    /** What the household says it takes home each month, if it said. */
+    monthlyIncomePence: number | null
     ytdExCapitalPence: number
     ytdCapitalPence: number
     projectedExCapitalPence: number
