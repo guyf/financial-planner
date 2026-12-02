@@ -113,7 +113,21 @@ Automatic categorisation of bank transactions uses the Claude API and needs an `
 
 ## 9. Deploy by pushing to GitHub
 
-So that each push deploys, they connect the repository to the Worker in the Cloudflare dashboard (Workers & Pages → the Worker → Settings → Builds → Connect). This needs them to approve the Cloudflare GitHub app in their browser, so you cannot do it for them. The Worker's name in the dashboard must equal `name` in `wrangler.jsonc`, or the build fails. Settings:
+Setup is not finished until a push to `main` deploys the app by itself. This is part of the setup, not an extra. It needs the person's own clicks in their browser (approving Cloudflare's GitHub app), so you cannot do it for them: walk them through it one numbered step at a time, say what they should see after each click, and wait for them to say it worked before the next.
+
+Tell them first, in a sentence: "From now on, every change saved to GitHub will update your live planner by itself. I need you to connect Cloudflare to your GitHub copy. It takes about five minutes."
+
+**Check before they start:** the Worker was deployed once in step 5, and its name in `wrangler.jsonc` is the name that appears in the dashboard (the connection fails if they differ). Tell them the exact Worker name.
+
+**Instructions to give the person** (adjust the wording to what they report seeing; Cloudflare changes its screens):
+
+1. Open dash.cloudflare.com and sign in. In the left-hand menu click **Workers & Pages**.
+2. Click the Worker called `<name>` in the list.
+3. Click the **Settings** tab, then find **Builds** (a section on that page, or in a side list) and click **Connect** (it may say **Connect to Git**).
+4. Choose **GitHub**. A GitHub page opens asking you to approve **Cloudflare Workers and Pages**. Choose your own account, then **Only select repositories**, pick your planner repository, and click **Install** (or **Save**). If GitHub asks for your password, that is GitHub, not Cloudflare: it is safe to enter.
+5. Back in Cloudflare, choose your repository from the list.
+6. Fill in the settings exactly as in the table below, then click **Save** (or **Connect**).
+7. Tell me when it says it is connected.
 
 | Setting | Value |
 |---|---|
@@ -124,9 +138,19 @@ So that each push deploys, they connect the repository to the Worker in the Clou
 
 `deploy:ci` applies any new database migrations and then deploys. The build stops at `check` first, so a failing change never touches the database. Migrations are written to work with the code already deployed, so running them first is safe.
 
-The build uses its own token, which Cloudflare creates, and by default it has no D1 permission. Cloudflare's pages do not say how to add one, or whether `wrangler d1` inside a build uses that token, so **test it**: the person opens My Profile → API Tokens, finds the token the build uses (look for the one Cloudflare created for Workers Builds), and adds **D1: Edit**. Then push a small change and read the build log. A migration step that reports "nothing to apply" and a successful deploy means it works. If the log shows a permission or authentication error, set the deploy command back to `npx wrangler deploy` and tell the person they must run `npm run db:migrate` themselves when an update adds a migration (for that they need a short-lived token again, set up as in step 4).
+**Let the build change the database.** The build uses its own token, which Cloudflare creates, and by default it has no D1 permission. Cloudflare's pages do not say how to add one, or whether `wrangler d1` inside a build uses that token, so test it. Give the person these instructions:
 
-Then commit their changes (`wrangler.jsonc` with their database ID) and push to `main`. Run `npm run check` and `npm run scan` first. If your session can only push to a branch, open a pull request and ask the person to merge it in GitHub; merging deploys. The private denylist cannot persist in a sandbox, so skip it; the scan still checks for secrets.
+1. In Cloudflare click the person icon at the top right, then **My Profile**, then **API Tokens**.
+2. Find the token Cloudflare created for builds (its name mentions Workers Builds, and it was created when you connected GitHub). Click **Edit** beside it.
+3. Add the permission **D1** at level **Edit**, then **Continue to summary** and **Update Token**.
+
+**Prove it works.** Commit their changes (`wrangler.jsonc` with their database ID), run `npm run check` and `npm run scan`, and push to `main`. Then ask the person to open the Worker in Cloudflare, click **Deployments** or **Builds**, and tell you whether the newest build says **Success** (it takes a minute or two). Read them the build log if it failed, in plain words.
+
+- **Success:** deploy on push works. Carry on.
+- **A permission or authentication error about D1:** set the deploy command back to `npx wrangler deploy` (in the same Builds settings) and tell them that a future update which adds a database change will need you to apply it in a session with a short-lived token, as in step 4. Deploy on push still works.
+- **Any other failure:** fix the cause with them. Do not carry on to step 10 until a push has produced a successful build.
+
+If your session can only push to a branch and not `main`, open a pull request and ask the person to merge it in GitHub (the green **Merge pull request** button): merging deploys. The private denylist cannot persist in a sandbox, so skip it; the scan still checks for secrets.
 
 ## 10. Finish and clean up
 

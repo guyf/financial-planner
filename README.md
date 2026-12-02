@@ -102,7 +102,7 @@ Two things to know:
    *Set this up for me. Follow docs/claude-setup/PLAYBOOK.md and ask me before you create anything.*
 
 3. Claude will ask whether you want to link a bank, whether you have investment statements, and whether to include your children. It then asks about your household and builds your planner. Answer in plain words. It asks before it creates anything.
-4. At one point, Cloudflare asks you to approve its link to your GitHub repository. Claude will tell you when, and you click the buttons yourself.
+4. Near the end, Claude asks you to connect Cloudflare to your GitHub copy, so that every future change updates your planner automatically. This is part of the setup, and it takes about five minutes. Claude gives you the clicks one at a time, and you do them yourself in your browser, including approving the Cloudflare app on GitHub. Setup is not finished until a change pushed to GitHub has produced a successful build in Cloudflare, and Claude will ask you to check that.
 
 **When it says it is finished**
 
