@@ -6,9 +6,9 @@ A self-hosted household finance app that runs entirely on Cloudflare: one Worker
 
 ## Set it up with Claude Code
 
-You need a GitHub account (and the `gh` command signed in) and Node 22.18 or newer. Open [Claude Code](https://claude.com/claude-code) in an empty folder and say:
+You need a GitHub account (and the `gh` command signed in) and Node 22.18 or newer. Open [Claude Code](https://claude.com/claude-code) in a new, empty folder and paste this:
 
-> Set up my own private copy of https://github.com/guyf/financial-planner and follow its setup playbook.
+> Set up my own private copy of https://github.com/guyf/financial-planner for me. Start by reading the setup playbook at https://github.com/guyf/financial-planner/blob/main/docs/claude-setup/PLAYBOOK.md and follow it step by step. Ask me before you create anything.
 
 Claude makes a private copy of this repository in your GitHub account, helps you create a new Cloudflare account (sign in with GitHub, so there is only one login), sets up the database, login and deploy, asks you about your household, and fills in your plan. Banking is optional: without it you answer a few questions about income and spending and the forecast runs on those. You give Claude temporary access to the new Cloudflare account through a token that you create and delete yourself. The steps are in [docs/claude-setup/PLAYBOOK.md](docs/claude-setup/PLAYBOOK.md). The app is built for UK households.
 
