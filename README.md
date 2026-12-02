@@ -35,11 +35,11 @@ This key lets Claude set up your new Cloudflare account for you. It stops workin
 
 1. In Cloudflare, click the person icon at the top right, then **My Profile**.
 2. In the left-hand menu, click **API Tokens**, then **Create Token**.
-3. Next to **Custom token**, click **Get started**.
-4. Name it `planner setup`.
-5. Under **Permissions**, add one row for each line below. Each row has three boxes: pick **Account** in the first, the name in the second, and the level in the third.
+3. Lower down is a list called **Policies**, with ready-made templates such as "Edit zone DNS". Ignore those and click **Start from scratch** (it carries a black **Custom** label). A small menu appears with three choices: **Start with an Account policy**, **Start with a Zone policy** and **Start with a User policy**. Choose **Start with an Account policy**, because everything we need belongs to your account.
+4. Give the token a name such as `planner setup`.
+5. In the account policy, add each permission in the table below. For each one, pick the name, then set the level.
 
-   | Second box | Third box |
+   | Permission | Level |
    |---|---|
    | Workers Scripts | Edit |
    | Workers Builds Configuration | Edit |
@@ -48,7 +48,7 @@ This key lets Claude set up your new Cloudflare account for you. It stops workin
    | Access: Organizations, Identity Providers, and Groups | Edit |
    | Account Settings | Read |
 
-6. Under **Account Resources**, choose **Include**, then your new account.
+6. In the same policy, set the account it applies to as your new account (choose **Include**, then pick it).
 7. Under **TTL**, set the end date to 7 days from today.
 8. Click **Continue to summary**, then **Create Token**.
 9. Cloudflare shows the key once. Click **Copy** and keep this page open until you have finished step 4. If you lose it, you can make another.
