@@ -55,19 +55,28 @@ This key lets Claude set up your new Cloudflare account for you. It stops workin
 
 **Step 4: Set up a private workspace for Claude**
 
-1. Go to claude.ai/code and sign in. Connect your GitHub account when asked, and allow it to see the repository you made in step 1.
-2. Find the environment menu (it is usually next to the box where you type a task, and starts as "Default"). Choose **Add environment**.
-3. Name it `planner setup`. It must be yours alone: anything you save in an environment can be seen by everyone who uses it, so never share this one.
-4. Set **Network access** to **Limited**. In the list of allowed domains, add `api.cloudflare.com`.
-5. In **Environment variables**, add one line, exactly like this, pasting your key after the equals sign:
+Claude works in a temporary computer in the cloud, and this step is where you give that computer your key. It is the fiddliest step, so take it slowly.
 
-   `CLOUDFLARE_API_TOKEN=` *(paste the key you copied)*
+1. Go to claude.ai/code and sign in. If it asks, connect your GitHub account and allow it to see the repository you made in step 1.
+2. You are now on the screen for starting a new task. Look at the row of small controls directly **under the box where you type**. The first one is the **environment** control. It may be labelled with a name such as "Default" or show a small cloud icon. Click it.
+3. A menu opens. At the very bottom, click **New environment**. A form opens.
+4. If the form has a name box, call it `planner setup`.
+5. Find **Network access**. It has three choices: None, Limited and Full. Choose **Limited** (it is usually already selected). Underneath is a box called **Allowed domains**. Type `api.cloudflare.com` in it, on a line of its own. This lets Claude talk to Cloudflare and nothing else.
+6. Find the row called **Environment variables** and click it. A text box opens. Type this on one line, then paste your key straight after the equals sign, with no spaces and no quotation marks:
 
-6. Save the environment.
+   `CLOUDFLARE_API_TOKEN=` *(paste the key you copied in step 3)*
+
+7. Click **Add environment** at the bottom of the form to save it.
+8. Check the control under the message box now shows `planner setup` (or whatever the environment is called). If it still says another name, click it and pick yours.
+
+Two things to know:
+
+- **Keep this environment to yourself.** Anyone who can use an environment can read what is stored in it, so never share it.
+- **You must choose the environment before you send your first message.** Once a task has started, the control disappears and you cannot swap to a different one. If you chose the wrong one, just start a new task. If you only need to correct the key, click the small arrow next to the task's title at the top of the screen and choose **Edit cloud environment**, then start a new task so it picks up the change.
 
 **Step 5: Start the setup**
 
-1. Still at claude.ai/code, choose the repository you made in step 1 and the `planner setup` environment.
+1. Go to claude.ai/code and start a new task. Choose the repository you made in step 1, and check the environment control (the one you used in step 4) says `planner setup`.
 2. Paste this into the box and send it:
 
    *Set this up for me. Follow docs/claude-setup/PLAYBOOK.md and ask me before you create anything.*
