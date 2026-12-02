@@ -8,14 +8,14 @@ Run `git remote get-url origin`.
 
 - **Origin is `guyf/financial-planner`**: this is the template itself. Follow "Maintaining the template" below.
 - **Anything else**: this is someone's own private copy.
-  - If `.planner/setup-complete` does not exist, setup is not finished: read `docs/claude-setup/PLAYBOOK.md` and follow it. That includes when a person has just pasted this repository's address and asked you to set it up.
+  - If the file `.setup-complete` does not exist in the repository root, setup is not finished: read `docs/claude-setup/PLAYBOOK.md` and follow it. That includes when a person has just pasted this repository's address and asked you to set it up.
   - Once it exists, follow "Running your own copy" below.
 
 ## Running your own copy
 
 - The repository is private. Keep it free of secrets and of real financial data anyway: their answers live in `.planner/` (ignored) and in their D1 database.
 - A push to `main` deploys, if they connected Workers Builds. Run `npm run check` and `npm run scan` first, and ask before pushing.
-- The build does not run D1 migrations. When an update adds one, they run `npm run db:migrate` before it reaches `main`, and `EXPECTED_MIGRATION` in `src/db/schema-version.ts` must match the newest file.
+- If the Worker's deploy command is `npm run deploy:ci`, the build applies new D1 migrations before it deploys. Otherwise they must run `npm run db:migrate` before an update that adds one reaches `main`. Either way, migrations must keep working with the code already deployed, and `EXPECTED_MIGRATION` in `src/db/schema-version.ts` must match the newest file.
 - Never ask for a password, token or key in chat. Secrets go in with `wrangler secret put`, from a hidden prompt or a file only they can read.
 - Calculations stay in `src/core`. Money is integer pence. Household specifics are D1 data, not code.
 

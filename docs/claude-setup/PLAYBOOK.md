@@ -13,6 +13,14 @@ You are not a licensed financial adviser. The forecast is a planning aid built o
 5. If something is refused or fails, say what happened and why in plain words. Do not widen permissions or retry in a loop without telling them.
 6. Cloudflare's dashboard and API change. Where a step says "check the current docs", do, using the Cloudflare documentation, before acting.
 
+## Two routes
+
+**Local terminal** (the default, described below): Claude Code runs on the person's computer. Node, git and `gh` are needed.
+
+**Claude Code on the web**: Claude works in a cloud sandbox and nothing is installed on their computer. Everything below applies, except for the differences in [Route: Claude Code on the web](#route-claude-code-on-the-web) at the end. Check which route you are on early: the web route has no `~/.config` files that persist, no local `gh`, and its token arrives as an environment variable.
+
+Either way, **resume by looking at what exists** (the GitHub repository, `wrangler d1 list`, the Workers list), not by trusting a notes file. A sandbox can be thrown away and `.planner/` is not kept anywhere else.
+
 ## 0. Check this is the right place
 
 - This app is **UK-specific**: ISAs, SIPPs, Junior ISAs, UK tax years and allowances, GBP, and a UK bank connection (TrueLayer). Ask where they live. If they are not in the UK, tell them what would need rewriting (the tax rules in `src/core/forecast`) and ask whether to go on.
@@ -46,7 +54,7 @@ The person chose to give you full access to this new account, and can withdraw i
 
 Tell them: signing in with GitHub gives the account no password, and Cloudflare may ask them to set one before creating an API token. That is expected.
 
-1. In the dashboard: My Profile → API Tokens → Create Token → Custom token, account resources "All accounts" (or this account). Give every permission this setup needs at **Edit** level: Workers Scripts, Workers Builds (if listed), D1, Access: Apps and Policies, Access: Organizations, Identity Providers and Groups, plus Account Settings **Read**. If a later step is refused, widen the token rather than guessing. Set an **expiry of 7 days**.
+1. In the dashboard: My Profile → API Tokens → Create Token → Custom token, account resources "All accounts" (or this account). It must be a **user** token (My Profile), not an account-owned one, because Cloudflare's Workers Builds API refuses account-owned tokens. Give every permission this setup needs at **Edit** level: Workers Scripts, Workers Builds Configuration, D1, Access: Apps and Policies, Access: Organizations, Identity Providers and Groups, plus Account Settings **Read** and Workers Scripts **Read**. If a later step is refused, widen the token rather than guessing. Set an **expiry of 7 days**.
 2. Store it in a file only they can read. They run this in their own terminal, so you never see the value (the prompt hides what they paste):
 
    ```bash
@@ -117,9 +125,20 @@ Automatic categorisation of bank transactions uses the Claude API and needs an `
 
 ## 9. Deploy by pushing to GitHub
 
-So that each push deploys, they connect the repository to the Worker in the Cloudflare dashboard (Workers & Pages → the Worker → Settings → Builds → connect to Git). This needs them to approve the Cloudflare GitHub app in their browser, so you cannot do it for them. Use the settings in `docs/setup.md` step 2 (build command `npm run check && npm run build`, deploy command `npx wrangler deploy`, production branch `main`). Migrations are never run by the build; they run `npm run db:migrate` themselves when an update adds one.
+So that each push deploys, they connect the repository to the Worker in the Cloudflare dashboard (Workers & Pages → the Worker → Settings → Builds → Connect). This needs them to approve the Cloudflare GitHub app in their browser, so you cannot do it for them. The Worker's name in the dashboard must equal `name` in `wrangler.jsonc`, or the build fails. Settings:
 
-Then commit their changes (`wrangler.jsonc` with their database ID) and push to `main`. Run `npm run check` and `npm run scan` first.
+| Setting | Value |
+|---|---|
+| Production branch | `main` |
+| Build command | `npm run check && npm run build` |
+| Deploy command | `npm run deploy:ci` |
+| Non-production branch builds | Off |
+
+`deploy:ci` applies any new database migrations and then deploys. The build stops at `check` first, so a failing change never touches the database. Migrations are written to work with the code already deployed, so running them first is safe.
+
+The build uses its own token, which Cloudflare creates, and by default it has no D1 permission. Cloudflare's pages do not say how to add one, or whether `wrangler d1` inside a build uses that token, so **test it**: the person opens My Profile → API Tokens, finds the token the build uses (look for the one Cloudflare created for Workers Builds), and adds **D1: Edit**. Then push a small change and read the build log. A migration step that reports "nothing to apply" and a successful deploy means it works. If the log shows a permission or authentication error, set the deploy command back to `npx wrangler deploy` and tell the person they must run `npm run db:migrate` themselves when an update adds a migration (for that they need a short-lived token again, as in step 4).
+
+Then commit their changes (`wrangler.jsonc` with their database ID) and push to `main`. Run `npm run check` and `npm run scan` first. If your session can only push to a branch, open a pull request and ask the person to merge it in GitHub; merging deploys.
 
 Before the first commit, set up their private denylist so the scan catches their own details: create `~/.config/financial-planner/denylist.txt` with their names, provider names and any account-number fragments, one per line, and never commit it.
 
@@ -127,5 +146,20 @@ Before the first commit, set up their private denylist so the scan catches their
 
 1. Tell them what exists: the GitHub repository, the Cloudflare Worker, D1 database, Access application and the secrets by name.
 2. **Withdraw your access**: they delete the API token in the dashboard (My Profile → API Tokens), and you delete the file (`rm ~/.config/planner-setup/cloudflare-token`). Offer to do the file now and remind them of the dashboard step.
-3. Create an empty `.planner/setup-complete` file. `CLAUDE.md` then stops sending future sessions to this playbook and applies the day-to-day rules instead. `.planner/` stays uncommitted.
+3. Create an empty file `.setup-complete` in the repository root, and commit and push it. It holds nothing personal. `CLAUDE.md` then stops sending future sessions to this playbook and applies the day-to-day rules instead. `.planner/` stays uncommitted.
 4. Give them the address and a short tour: Dashboard, Expenditure, Investments, Planning. Explain which numbers come from their answers, which assume things, and that uploading investment statements or connecting a bank replaces estimates with real figures.
+
+## Route: Claude Code on the web
+
+Cloudflare's and Anthropic's pages describe how this works; check them if something differs. What changes:
+
+**Before the session (the person does this, following the README):** create the Cloudflare account, create the token as in step 4, then create a **new private cloud environment** that only they use, with network access set to **Limited** plus the allowed domain `api.cloudflare.com` (or Full, if the person prefers one setting over a list), and the environment variable `CLOUDFLARE_API_TOKEN`. They set this up before starting, because changing an environment mid-way may need a new session and a new session starts from a fresh clone.
+
+**The token is the one weak point.** Anthropic's page warns that anyone who uses an environment can read its variables and says not to keep secrets there. Its "network secret" feature, which attaches a key to requests for named hosts without exposing it to the session, is safer, but `wrangler` expects the token in an environment variable, so it may not work with it. Tell the person plainly: the token will be visible to this session, the environment must be one nobody else uses, and the token expires in 7 days and is deleted at the end. Do not print it.
+
+**Differences from the local route:**
+- Step 0: skip the Node, `git` and `gh` checks. Check `npx wrangler whoami` instead. If it fails on the network, say which domain was refused and ask the person to add it in the environment's network settings.
+- Step 1: the person has already made their copy with "Use this template" on GitHub (private) and opened it. Check that `git remote get-url origin` is theirs and that the repository is private (`gh repo view --json visibility` if `gh` is there; otherwise ask).
+- Step 4: the token file and `~/.config` do not exist. The token is already in `CLOUDFLARE_API_TOKEN`; use `npx wrangler ...` directly and never print the variable. At the end the person removes the environment variable (or deletes the environment) as well as the Cloudflare token.
+- Step 9: the denylist cannot persist, so skip it. The scan still checks for secrets. Pushes may go to a branch, not `main`: see the note in step 9. A fresh clone is made for every session, so commit `.setup-complete` and anything else that should last.
+- Step 7: `.planner/profile.json` exists only in this sandbox. That is fine, because the data is loaded into Cloudflare in the same session.

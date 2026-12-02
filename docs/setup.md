@@ -22,7 +22,7 @@ The repository needs its code on `main` first.
 | Production branch | `main` |
 | Root directory | the repository root |
 | Build command | `npm run check && npm run build` |
-| Deploy command | `npx wrangler deploy` |
+| Deploy command | `npx wrangler deploy`, or `npm run deploy:ci` to apply new migrations first (the build token then needs D1 Edit permission) |
 | Builds for non-production branches | Off |
 
 After this, every push to `main` deploys. No GitHub Actions are involved. Until step 3 is done, the deployed app refuses every request.
