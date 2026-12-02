@@ -14,15 +14,77 @@ Claude makes a private copy of this repository in your GitHub account, helps you
 
 ### Or from your browser, with nothing installed
 
-This uses [Claude Code on the web](https://claude.ai/code), which needs a paid Claude plan. It is less tested than the route above.
+This uses [Claude Code on the web](https://claude.ai/code), which needs a paid Claude plan. It is less tested than the route above, and the buttons on screen may be worded a little differently from the names below. Allow about 30 minutes. You do the first four steps yourself, and Claude does the rest.
 
-1. On this page, click **Use this template** → **Create a new repository**, and choose **Private**.
-2. Create a Cloudflare account at dash.cloudflare.com with **Continue with GitHub**. If it asks you to set a password, do.
-3. In Cloudflare, My Profile → API Tokens → Create Token → Custom token, with a 7 day expiry. Give **Edit** to: Workers Scripts, Workers Builds Configuration, D1, Access: Apps and Policies, Access: Organizations, Identity Providers and Groups; and **Read** to Account Settings. This token lets Claude set up your new account, so use a new account that holds nothing else, and keep the token to yourself.
-4. At claude.ai/code connect GitHub, then create a **new cloud environment that only you use**: network access **Limited** with `api.cloudflare.com` added to the allowed domains, and the environment variable `CLOUDFLARE_API_TOKEN` set to your token. Anthropic's documentation warns that environment variables are visible to anyone who uses the environment, which is why it must be yours alone.
-5. Start a session on your new repository and say: *Set this up for me. Follow docs/claude-setup/PLAYBOOK.md and ask me before you create anything.*
+You will need a GitHub account and a Claude plan that includes Claude Code. Cloudflare is free to join, and the app runs on its paid Workers plan (about $5 a month), which Claude will tell you about before it matters.
 
-When it is done, delete the token in Cloudflare and the variable in your environment.
+**Step 1: Make your own copy of the code**
+
+1. Make sure you are signed in to GitHub, then open this page: github.com/guyf/financial-planner.
+2. Near the top right, click the green **Use this template** button, then **Create a new repository**.
+3. Give it any name you like, for example `my-planner`.
+4. Choose **Private**. This matters: it keeps your copy visible only to you.
+5. Click **Create repository**. You now have your own copy, and everything from here happens in that copy.
+
+**Step 2: Create your Cloudflare account**
+
+Cloudflare is the service that will host your planner. It must be a new account, so it holds nothing else of yours.
+
+1. Go to dash.cloudflare.com/sign-up.
+2. Click **Continue with GitHub** and approve it. That way your GitHub login is the only one you need to remember.
+3. If Cloudflare asks you to confirm your email, or to set a password as well, do so.
+4. If it asks what you want to build, or offers a free or paid plan, choose the free plan for now.
+
+**Step 3: Create a temporary key for Claude**
+
+This key lets Claude set up your new Cloudflare account for you. It stops working after 7 days, and you delete it when you finish. Treat it like a password: never paste it into a chat, only into the box in step 4.
+
+1. In Cloudflare, click the person icon at the top right, then **My Profile**.
+2. In the left-hand menu, click **API Tokens**, then **Create Token**.
+3. Next to **Custom token**, click **Get started**.
+4. Name it `planner setup`.
+5. Under **Permissions**, add one row for each line below. Each row has three boxes: pick **Account** in the first, the name in the second, and the level in the third.
+
+   | Second box | Third box |
+   |---|---|
+   | Workers Scripts | Edit |
+   | Workers Builds Configuration | Edit |
+   | D1 | Edit |
+   | Access: Apps and Policies | Edit |
+   | Access: Organizations, Identity Providers, and Groups | Edit |
+   | Account Settings | Read |
+
+6. Under **Account Resources**, choose **Include**, then your new account.
+7. Under **TTL**, set the end date to 7 days from today.
+8. Click **Continue to summary**, then **Create Token**.
+9. Cloudflare shows the key once. Click **Copy** and keep this page open until you have finished step 4. If you lose it, you can make another.
+
+**Step 4: Set up a private workspace for Claude**
+
+1. Go to claude.ai/code and sign in. Connect your GitHub account when asked, and allow it to see the repository you made in step 1.
+2. Find the environment menu (it is usually next to the box where you type a task, and starts as "Default"). Choose **Add environment**.
+3. Name it `planner setup`. It must be yours alone: anything you save in an environment can be seen by everyone who uses it, so never share this one.
+4. Set **Network access** to **Limited**. In the list of allowed domains, add `api.cloudflare.com`.
+5. In **Environment variables**, add one line, exactly like this, pasting your key after the equals sign:
+
+   `CLOUDFLARE_API_TOKEN=` *(paste the key you copied)*
+
+6. Save the environment.
+
+**Step 5: Start the setup**
+
+1. Still at claude.ai/code, choose the repository you made in step 1 and the `planner setup` environment.
+2. Paste this into the box and send it:
+
+   *Set this up for me. Follow docs/claude-setup/PLAYBOOK.md and ask me before you create anything.*
+
+3. Claude will ask whether you want to link a bank, whether you have investment statements, and whether to include your children. It then asks about your household and builds your planner. Answer in plain words. It asks before it creates anything.
+4. At one point, Cloudflare asks you to approve its link to your GitHub repository. Claude will tell you when, and you click the buttons yourself.
+
+**When it says it is finished**
+
+1. In Cloudflare, go to My Profile, then API Tokens, and delete `planner setup`.
+2. In claude.ai/code, open the `planner setup` environment and delete the `CLOUDFLARE_API_TOKEN` line, or delete the whole environment.
 
 ## Run it locally
 
