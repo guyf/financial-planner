@@ -58,7 +58,10 @@ This key lets Claude set up your new Cloudflare account for you. It stops workin
 
 Claude works in a temporary computer in the cloud, and this step is where you give that computer your key. It is the fiddliest step, so take it slowly.
 
-1. Go to claude.ai/code and sign in. If it asks, connect your GitHub account and allow it to see the repository you made in step 1. A private repository is only visible to Claude if you have given Claude's GitHub app access to it. If you do not see your repository in the list, or it vanished after you made it private, fix it in GitHub: click your profile picture, then **Settings**, then **Applications**. Find the Claude app, click **Configure**, scroll to **Repository access**, choose **Only select repositories** and add your repository, then click **Save**. Go back to claude.ai/code and refresh the page.
+1. Go to claude.ai/code and sign in. If it asks, connect your GitHub account and approve it.
+   - **Private repositories need one more thing.** Connecting GitHub only lets Claude see public repositories. For a private one, you must also install the **Claude GitHub app** on your GitHub account. Open github.com/apps/claude/installations/new, choose your own account (not an organisation), then under **Repository access** choose **Only select repositories** and add the repository you made in step 1. Click **Install** (or **Save** if it is already installed).
+   - A sign that this is missing: GitHub's **Settings → Applications** shows Claude under **Authorized** apps but not under **Installed** apps. Only installed apps have a **Configure** button, so installing is the fix.
+   - Go back to claude.ai/code and refresh the page. Your repository should now appear in the repository selector below the box where you type.
 2. You are now on the screen for starting a new task. Look at the row of small controls directly **under the box where you type**. The first one is the **environment** control. It may be labelled with a name such as "Default" or show a small cloud icon. Click it.
 3. A menu opens. At the very bottom, click **New environment**. A form opens.
 4. If the form has a name box, call it `planner setup`.
