@@ -15,7 +15,7 @@ You are not a licensed financial adviser. The forecast is a planning aid built o
 
 ## Where you are running
 
-You are in **Claude Code on the web**: a cloud sandbox, with nothing installed on the person's computer. The person has already, following the README: made their private copy of the repository from the template, created a Cloudflare account, created the API token (step 4), and made a **new private cloud environment** that only they use, with network access **Limited** plus the allowed domain `api.cloudflare.com`, and the environment variable `CLOUDFLARE_API_TOKEN`. They set this up before starting because changing an environment mid-way may need a new session.
+You are in **Claude Code on the web**: a cloud sandbox, with nothing installed on the person's computer. The person has already, following the README: made their copy of the repository from the template (private, or public by their informed choice), created a Cloudflare account, created the API token (step 4), and made a **new private cloud environment** that only they use, with network access **Limited** plus the allowed domain `api.cloudflare.com`, and the environment variable `CLOUDFLARE_API_TOKEN`. They set this up before starting because changing an environment mid-way may need a new session.
 
 **The token is the one weak point.** Anthropic's page warns that anyone who uses an environment can read its variables and says not to keep secrets there. Its "network secret" feature, which attaches a key to requests for named hosts without exposing it to the session, is safer, but `wrangler` expects the token in an environment variable, so it may not work with it. Tell the person plainly: the token will be visible to this session, the environment must be one nobody else uses, and the token expires in 7 days and is deleted at the end. Do not print it.
 
@@ -26,9 +26,9 @@ You are in **Claude Code on the web**: a cloud sandbox, with nothing installed o
 - This app is **UK-specific**: ISAs, SIPPs, Junior ISAs, UK tax years and allowances, GBP, and a UK bank connection (TrueLayer). Ask where they live. If they are not in the UK, tell them what would need rewriting (the tax rules in `src/core/forecast`) and ask whether to go on.
 - Check the connection to Cloudflare: `npx wrangler whoami`. If it fails on the network, say which domain was refused and ask the person to add it in the environment's network settings (a change may need a new session).
 
-## 1. Check their private copy
+## 1. Check their copy
 
-The person made their copy with "Use this template" on GitHub (private) and opened a session on it. Check that `git remote get-url origin` is theirs, not `guyf/financial-planner`, and that the repository is private (`gh repo view --json visibility` if `gh` is there; otherwise ask). If it is public, stop and ask them to make it private before anything personal goes into it. Run `npm install`.
+The person made their copy with "Use this template" on GitHub (private) and opened a session on it. Check that `git remote get-url origin` is theirs, not `guyf/financial-planner`, and whether it is private or public (`gh repo view --json visibility` if `gh` is there; otherwise ask). Private is the default. If it is **public**, the README told them the risk and they chose it: say in a sentence that every commit is visible to the world, and ask once whether they want to switch to private first. If they keep it public, be stricter: commit only code, `wrangler.jsonc` and `.setup-complete`; write commit messages and the progress notes with no names, amounts or household details; never stage anything under `.planner/` or any statement or export; and run `git status` and `git diff --cached` before every commit and read the file list aloud to them. Run `npm install`.
 
 To pick up later improvements from the original, they can add it as a second remote and merge; the histories are unrelated, so expect to resolve conflicts by hand.
 

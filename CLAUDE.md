@@ -13,7 +13,7 @@ Run `git remote get-url origin`.
 
 ## Running your own copy
 
-- The repository is private. Keep it free of secrets and of real financial data anyway: their answers live in `.planner/` (ignored) and in their D1 database.
+- The repository is normally private, but they may have chosen public. Either way keep it free of secrets and of real financial data: their answers live in `.planner/` (ignored) and in their D1 database. If it is public, check `git diff --cached` before every commit, and keep commit messages free of names, amounts and household details.
 - A push to `main` deploys, if they connected Workers Builds. Run `npm run check` and `npm run scan` first, and ask before pushing.
 - If the Worker's deploy command is `npm run deploy:ci`, the build applies new D1 migrations before it deploys. Otherwise they must run `npm run db:migrate` before an update that adds one reaches `main`. Either way, migrations must keep working with the code already deployed, and `EXPECTED_MIGRATION` in `src/db/schema-version.ts` must match the newest file.
 - Never ask for a password, token or key in chat. Secrets go in with `wrangler secret put`, from a hidden prompt or a file only they can read.

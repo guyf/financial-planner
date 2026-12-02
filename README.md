@@ -6,7 +6,7 @@ A self-hosted household finance app that runs entirely on Cloudflare: one Worker
 
 ## Set it up with Claude Code on the web
 
-You make a private copy of this repository in your GitHub account, and Claude helps you create a new Cloudflare account (sign in with GitHub, so there is only one login), sets up the database, login and deploy, asks you about your household, and fills in your plan. Nothing is installed on your computer. Banking is optional: without it you answer a few questions about income and spending and the forecast runs on those. You give Claude temporary access to the new Cloudflare account through a token that you create and delete yourself. The steps Claude follows are in [docs/claude-setup/PLAYBOOK.md](docs/claude-setup/PLAYBOOK.md). The app is built for UK households.
+You make your own copy of this repository in your GitHub account (we recommend a private one), and Claude helps you create a new Cloudflare account (sign in with GitHub, so there is only one login), sets up the database, login and deploy, asks you about your household, and fills in your plan. Nothing is installed on your computer. Banking is optional: without it you answer a few questions about income and spending and the forecast runs on those. You give Claude temporary access to the new Cloudflare account through a token that you create and delete yourself. The steps Claude follows are in [docs/claude-setup/PLAYBOOK.md](docs/claude-setup/PLAYBOOK.md). The app is built for UK households.
 
 This uses [Claude Code on the web](https://claude.ai/code), which needs a paid Claude plan. It is new and lightly tested, and the buttons on screen may be worded a little differently from the names below. Allow about 30 minutes. You do the first four steps yourself, and Claude does the rest.
 
@@ -17,8 +17,23 @@ You will need a GitHub account and a Claude plan that includes Claude Code. Clou
 1. Make sure you are signed in to GitHub, then open this page: github.com/guyf/financial-planner.
 2. Near the top right, click the green **Use this template** button, then **Create a new repository**.
 3. Give it any name you like, for example `my-planner`.
-4. Choose **Private**. This matters: it keeps your copy visible only to you.
+4. Choose **Private** or **Public** (see the box below). We recommend **Private**.
 5. Click **Create repository**. You now have your own copy, and everything from here happens in that copy.
+
+**Private or public? What is the risk?**
+
+Your copy of the code contains no keys, passwords or financial data. Your answers and figures are stored in your Cloudflare database, behind your login, and the secrets are stored in Cloudflare. So a public copy does not expose your finances. What it changes is the cost of a mistake.
+
+| | Private (recommended) | Public |
+|---|---|---|
+| Who can see the code | Only you, and anyone you invite | Everyone on the internet |
+| Extra step to let Claude in | Yes: install the Claude GitHub app (step 4) | None |
+| What strangers could learn | Nothing | Your GitHub username, your Worker's name and your database ID (the database ID is an identifier, not a password: it does nothing without a Cloudflare key), plus anything ever saved into the code or its history |
+| If something personal is saved by mistake | You can delete it quietly | It is visible at once. Automated scrapers read new public repositories within minutes. Deleting it later does not remove it from history, copies or forks |
+
+The mistakes to worry about are: Claude or you committing a file with real names, account numbers, balances or an API key; a commit message that mentions household details; or a statement or export dropped into the folder. The protection against this is a scan that runs before each commit, and the folder that holds your answers is excluded from git. But Claude works in a temporary computer, so your personal word list (the extra check for your own names and account numbers) cannot be kept there, and the scan only catches common secret formats, not your name or a balance. **Nothing in a public repository can be taken back**, so only choose Public if you are comfortable with that, and never put any personal file in the repository.
+
+If you are unsure, choose Private. You can switch a repository between private and public later in GitHub (Settings → General → Danger Zone), but making it public later does not hide anything you have already saved into it. If you switch to private after you have connected Claude, you will have to do the app step in step 4 as well.
 
 **Step 2: Create your Cloudflare account**
 
@@ -59,6 +74,7 @@ This key lets Claude set up your new Cloudflare account for you. It stops workin
 Claude works in a temporary computer in the cloud, and this step is where you give that computer your key. It is the fiddliest step, so take it slowly.
 
 1. Go to claude.ai/code and sign in. If it asks, connect your GitHub account and approve it.
+   - **If you chose Public in step 1, skip this bullet and the next one.** Connecting GitHub is enough.
    - **Private repositories need one more thing.** Connecting GitHub only lets Claude see public repositories. For a private one, you must also install the **Claude GitHub app** on your GitHub account. Open github.com/apps/claude/installations/new, choose your own account (not an organisation), then under **Repository access** choose **Only select repositories** and add the repository you made in step 1. Click **Install** (or **Save** if it is already installed).
    - A sign that this is missing: GitHub's **Settings → Applications** shows Claude under **Authorized** apps but not under **Installed** apps. Only installed apps have a **Configure** button, so installing is the fix.
    - Go back to claude.ai/code and refresh the page. Your repository should now appear in the repository selector below the box where you type.
