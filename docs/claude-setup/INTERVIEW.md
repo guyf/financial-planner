@@ -4,22 +4,26 @@ Ask a few at a time, in plain language, and explain why each matters. Accept rou
 
 All money is in pounds. All of this is held only in their own database, and they can change it later.
 
+## Start with these three
+Ask them first, because the answers decide the rest of the setup.
+
+1. **Do you want to link your bank?** Yes now, later, or never. The app works without one: the dashboard and forecast then use the monthly budgets below. If yes, do step 8 of the playbook after the data is loaded. Explain that it is read-only, sign-in happens at their bank, and the permission has to be renewed every 90 days.
+2. **Do you have statements or documents from your investments?** If yes, they can upload the quarterly PDFs on the Investments page once the app is running (the parsers cover a few UK providers, listed in `src/core/parsers`; for any other provider, enter a single value below and tell them the layout can be added later). If no, a single value per account is enough.
+3. **Do you have children, and what are their names, or would you rather not plan to that level of detail?** If they give names, the app makes categories for each child (clubs and tuition, uniform and kit, trips, clothes, going out, education fees). Tell them the names are stored only in their own private database and in category labels, and that first names or nicknames are fine. If they would rather not, record each child without a name: they share one general set called "Children ...". If no children, leave `children` empty.
+
 ## About the household
-- How many adults share these finances (1 or 2), and how many children? (`adults`, `children`. Allowances in the forecast scale with adults. Children matter only for Junior ISAs.)
+- How many adults share these finances (1 or 2)? Their first names, or nicknames, are used only to label the tax-set-aside categories ("Tax - Alex 30-31"). A name is optional. (`adults`)
 - Roughly how many years should the forecast look ahead? Default 40. (`assumptions.years`)
 
 ## Spending
-Explain that the forecast needs one number above all: what the household spends in a year, excluding one-off big items. Offer these groups and let them rename, merge, add or drop any:
+The app starts from a standard set of categories with only two kinds of day-to-day spending:
 
-| Group | Typical categories |
-|---|---|
-| Housing and bills | Mortgage or rent, Council tax, Energy, Water, Internet and phone, Insurance |
-| Food and household | Groceries, Household items |
-| Transport | Fuel, Public transport, Car costs |
-| Family and leisure | Children, Holidays, Eating out, Hobbies, Subscriptions |
-| Health and personal | Health, Clothing, Gifts |
+- **Essential**: bills, insurance, car and house running costs, health, holidays, gifts, tax set aside, and anything you plan and save for. Savings-style categories sit here.
+- **Discretionary**: groceries, eating out, subscriptions, leisure and everything else you choose to spend on.
 
-For each group, ask for a typical **monthly** amount (`spending[].monthlyPounds`) and which categories they want (`categories`). Suggest checking a few bank statements or card bills if they are unsure. Big one-off costs such as a roof or a car belong in step "One-off items" below, not here.
+Big one-off items (a car, a house project, school fees) go under **Capital** and are left out of day-to-day totals.
+
+Ask for a typical **monthly** amount for each of the two kinds (`budgets.essentialMonthlyPounds`, `budgets.discretionaryMonthlyPounds`). Suggest looking at a few bank statements or card bills if they are unsure, and remind them that one-off items go in "One-off items" below, not here. Read the standard category list in `tools/setup/profile.ts` (the `ESSENTIAL`, `DISCRETIONARY` and `CAPITAL` lists) to them in groups, and ask whether to add any (`extraCategories`) or leave any out (`dropCategories`, by label).
 
 ## Income
 - Typical **monthly take-home** pay for the household, after tax, if they want it shown next to the budget (`monthlyTakeHomePounds`). It does not affect the forecast.
@@ -47,4 +51,4 @@ Do not tell them which values to choose beyond explaining the trade-off. If they
 Anything particular about their spending that would help sort transactions, such as which shop sells what or which payee is a childminder (`categorisationNotes`). No names of people are needed.
 
 ## Bank connection
-Do they want to connect a bank now, later, or never? The app works without one. Without it, the dashboard shows their budget and take-home, and the forecast uses the budget. (Handled in step 8 of the playbook.)
+Already asked at the start. Their answer decides whether step 8 of the playbook happens.

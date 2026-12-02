@@ -10,14 +10,16 @@ const name = z.string().trim().min(1).max(60)
 const pounds = z.number().min(0).max(1e9)
 
 export const profileSchema = z.strictObject({
-  /** Adults whose allowances count in the forecast. */
-  adults: z.int().min(1).max(2),
-  children: z.int().min(0).max(10).default(0),
-  /** Day-to-day spending in groups, such as Housing and bills. The monthly amount is the budget. */
-  spending: z
-    .array(z.strictObject({ label: name, monthlyPounds: pounds, categories: z.array(name).max(40).default([]) }))
-    .min(1)
-    .max(12),
+  /** The adults whose allowances count in the forecast. A name is used for their tax categories, and may be a first name. */
+  adults: z.array(z.strictObject({ name: name.optional() })).min(1).max(2),
+  /** Children, if the household wants them planned for. A child with no name shares one set of general categories. */
+  children: z.array(z.strictObject({ name: name.optional() })).max(10).default([]),
+  /** Monthly budget for each kind of day-to-day spending. */
+  budgets: z.strictObject({ essentialMonthlyPounds: pounds, discretionaryMonthlyPounds: pounds }),
+  /** Categories to add, by kind, to the standard ones. */
+  extraCategories: z.strictObject({ essential: z.array(name).max(40).default([]), discretionary: z.array(name).max(40).default([]) }).default({ essential: [], discretionary: [] }),
+  /** Standard categories to leave out, by label. */
+  dropCategories: z.array(name).max(100).default([]),
   /** Take-home pay each month, shown beside the budget. Not used in the forecast. */
   monthlyTakeHomePounds: pounds.optional(),
   /** Accounts with a balance but no bank connection. Each counts as cash in the forecast when it is a reserve. */
@@ -59,42 +61,78 @@ function defaultAssumptions(adults: number): z.infer<typeof forecastAssumptionsS
   }
 }
 
-function uniqueCodes(labels: string[]): string[] {
-  const used = new Set(['capital'])
-  return labels.map((label) => {
-    let code = slug(label)
-    for (let n = 2; used.has(code); n++) code = `${slug(label)}-${n}`
-    used.add(code)
-    return code
-  })
+/** The standard categories. {child} is filled in for each named child. */
+const ESSENTIAL = [
+  'Council Tax', 'Electricity', 'Water', 'Phone & Broadband', 'Insurance', 'Life Insurance', 'House Insurance',
+  'Car Insurance', 'Car Tax', 'Car Fuel', 'Car Maintenance', 'House Maintenance', 'Dentists Regular', 'Opticians',
+  'Private Health & Dentistry', 'Non-food Groceries', 'Work Expenses', 'Holiday - Summer', 'Holiday - Winter',
+  'Holiday - Other', 'Xmas Holiday & Presents', 'Presents & Gifts', 'Tech Kit Depreciation', 'Interest',
+]
+const DISCRETIONARY = [
+  'Groceries', 'Going out & take away', 'Entertaining', 'Wine', 'Subscriptions & TV', 'Apps', 'SaaS',
+  'Books & Magazines', 'Cash', 'Charities', 'Cleaning', 'Garden & Machinery', 'Homeware', 'House Service',
+  'Health & Supplements', 'Pets', 'Postage', 'Car Parking', 'Special Occasions',
+]
+const CAPITAL = ['Car Replacement', 'House Project', 'House Sale', 'Large Gifts']
+const CHILD_ESSENTIAL = ['Clubs & Tuition', 'Uniform & Kit', 'Trips']
+const CHILD_DISCRETIONARY = ['Clothes', 'Going Out & Trips']
+const CHILD_CAPITAL = ['Education Fees']
+
+/** The tax year (6 April to 5 April) that a date falls in, by its first year. */
+function taxYearStart(now: string): number {
+  const year = Number(now.slice(0, 4))
+  const after = now.slice(5, 10) >= '04-06'
+  return after ? year : year - 1
 }
 
 export function profileTables(input: Profile, now: string): [string, NewRow[]][] {
   const profile = profileSchema.parse(input)
-  const codes = uniqueCodes(profile.spending.map((group) => group.label))
+  const dropped = new Set(profile.dropCategories.map((c) => c.toLowerCase()))
 
   const categoryTypes: NewRow[] = [
-    ...profile.spending.map((group, i) => ({
-      code: codes[i]!, label: group.label, is_capital: 0, budgeted: 1, monthly_budget_pence: pence(group.monthlyPounds), sort_order: i,
-    })),
-    { code: 'capital', label: 'Capital spending', is_capital: 1, budgeted: 0, monthly_budget_pence: 0, sort_order: profile.spending.length },
+    { code: 'essential', label: 'Essential', is_capital: 0, budgeted: 1, monthly_budget_pence: pence(profile.budgets.essentialMonthlyPounds), sort_order: 0 },
+    { code: 'discretionary', label: 'Discretionary', is_capital: 0, budgeted: 1, monthly_budget_pence: pence(profile.budgets.discretionaryMonthlyPounds), sort_order: 1 },
+    { code: 'capital', label: 'Capital', is_capital: 1, budgeted: 0, monthly_budget_pence: 0, sort_order: 2 },
   ]
 
-  // The app relies on an Uncategorised category for each kind of spending, and one Income category.
+  const named = profile.children.flatMap((c) => (c.name ? [c.name] : []))
+  const hasUnnamed = profile.children.some((c) => !c.name)
+  const perChild = (templates: string[]) => [
+    ...named.flatMap((child) => templates.map((t) => `${child} ${t}`)),
+    ...(hasUnnamed ? templates.map((t) => `Children ${t}`) : []),
+  ]
+  const withChildren = profile.children.length > 0
+
   const categories: NewRow[] = []
-  const addCategory = (typeCode: string, label: string, role: string | null, exclude: boolean) =>
+  const seen = new Set<string>()
+  const addCategory = (typeCode: string, label: string, extra: { role?: string; exclude?: boolean; taxYear?: string } = {}) => {
+    const key = `${typeCode}|${label.toLowerCase()}`
+    if (seen.has(key) || (!extra.role && dropped.has(label.toLowerCase()))) return
+    seen.add(key)
     categories.push({
       id: `cat-${typeCode}-${slug(label)}`, type_code: typeCode, label, sort_order: categories.length,
-      exclude_from_totals: exclude ? 1 : 0, role, tax_year: null, created_at: now,
+      exclude_from_totals: extra.exclude ? 1 : 0, role: extra.role ?? null, tax_year: extra.taxYear ?? null, created_at: now,
     })
-  profile.spending.forEach((group, i) => {
-    const typeCode = codes[i]!
-    const labels = new Set(group.categories.map((c) => c.toLowerCase()))
-    for (const label of group.categories) addCategory(typeCode, label, null, false)
-    if (!labels.has('uncategorised')) addCategory(typeCode, 'Uncategorised', 'uncategorised', false)
-    if (i === 0 && !labels.has('income')) addCategory(typeCode, 'Income', 'income', true)
-  })
-  addCategory('capital', 'Major purchases', null, false)
+  }
+
+  // Tax set aside for this tax year and the next, for each adult.
+  const firstYear = taxYearStart(now)
+  const taxCategories = profile.adults.flatMap((adult, i) =>
+    [firstYear, firstYear + 1].map((year) => ({
+      label: `Tax - ${adult.name ?? `Adult ${i + 1}`} ${String(year).slice(2)}-${String(year + 1).slice(2)}`,
+      taxYear: `${year}/${String(year + 1).slice(2)}`,
+    })),
+  )
+
+  for (const type of ['essential', 'discretionary']) {
+    // The app relies on one Uncategorised category per kind of spending, and an Income category to leave out of totals.
+    addCategory(type, 'Uncategorised', { role: 'uncategorised' })
+    addCategory(type, 'Income', { role: 'income', exclude: true })
+  }
+  for (const label of [...ESSENTIAL, ...perChild(CHILD_ESSENTIAL), ...(withChildren ? ["Kids' Birthdays", 'School Meals'] : []), ...profile.extraCategories.essential]) addCategory('essential', label)
+  for (const tax of taxCategories) addCategory('essential', tax.label, { taxYear: tax.taxYear })
+  for (const label of [...DISCRETIONARY, ...perChild(CHILD_DISCRETIONARY), ...profile.extraCategories.discretionary]) addCategory('discretionary', label)
+  for (const label of [...CAPITAL, ...perChild(CHILD_CAPITAL)]) addCategory('capital', label)
 
   const taken = new Set<string>()
   const bankAccounts: NewRow[] = profile.cashAccounts.map((account) => {
@@ -131,12 +169,12 @@ export function profileTables(input: Profile, now: string): [string, NewRow[]][]
       pensions: profile.pensions,
       rules: {
         ...DEFAULT_RULES,
-        isaTransferAnnual: DEFAULT_RULES.isaTransferAnnual * profile.adults,
-        lumpSumCap: DEFAULT_RULES.lumpSumCap * profile.adults,
+        isaTransferAnnual: DEFAULT_RULES.isaTransferAnnual * profile.adults.length,
+        lumpSumCap: DEFAULT_RULES.lumpSumCap * profile.adults.length,
         ...profile.rules,
       },
     })),
-    setting('forecast_assumptions', forecastAssumptionsSchema.parse({ ...defaultAssumptions(profile.adults), ...profile.assumptions })),
+    setting('forecast_assumptions', forecastAssumptionsSchema.parse({ ...defaultAssumptions(profile.adults.length), ...profile.assumptions })),
     setting('investment_managers', { manual: 'Entered by hand' }),
     ...(profile.monthlyTakeHomePounds === undefined
       ? []
