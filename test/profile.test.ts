@@ -42,7 +42,9 @@ describe('profile', () => {
 
 describe('a household with no bank', () => {
   const call = async (path: string) =>
-    createApp({ isDevBuild: true, today: () => '2030-04-10' }).request(`/api${path}`, {}, env)
+    createApp({ isDevBuild: true, today: () => '2030-04-10' }).request(
+      `http://localhost/api${path}`, {}, { ...env, DEV_AUTH_BYPASS: 'true' },
+    )
 
   beforeAll(async () => {
     await applyD1Migrations(env.DB, env.TEST_MIGRATIONS)
