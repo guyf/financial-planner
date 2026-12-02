@@ -66,6 +66,8 @@ Do not run `wrangler login` or write the token anywhere else.
 
 ## 5. Create the database and make the app yours
 
+**First check the account is new.** List its Workers and D1 databases (`wrangler d1 list`, and the Workers list in the dashboard or API). If it already holds a Worker or database, especially one called `financial-planner`, **stop and tell the person**. Deploying with the same name would overwrite an existing app, and the token you hold can change everything in the account. Carry on only in an empty account, or after they have chosen different names and confirmed that nothing existing is touched.
+
 With your permission, then:
 
 1. Create the database: `wrangler d1 create financial-planner` (with the token as above). It prints a `database_id`.
