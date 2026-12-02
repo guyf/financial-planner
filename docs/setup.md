@@ -42,21 +42,7 @@ For a custom domain, add it in the dashboard and make sure the Access applicatio
 
 ## 4. Create the tables
 
-Database changes are **not** applied by the build. Giving the build that permission would let anything it runs edit every D1 database in your account. Run migrations yourself:
-
-```bash
-npx wrangler login
-```
-
-```bash
-npm run db:migrate
-```
-
-```bash
-npx wrangler logout
-```
-
-When a change adds a migration, run it before that code reaches `main`. Migrations must keep working with the code already deployed. The home page says if the database needs migrating.
+Claude creates the tables during setup (playbook step 5). When an update adds a database change, apply it before that code reaches `main`: either set the deploy command to `npm run deploy:ci`, which applies new migrations first (the build token then needs D1 Edit permission), or ask Claude to apply it in a session with a short-lived token. Migrations must keep working with the code already deployed. The home page says if the database needs migrating.
 
 ## 5. Turn on categorisation (optional)
 
@@ -69,18 +55,12 @@ Transaction details, any matched Amazon item names, your category names, your no
 Bank data comes through [TrueLayer](https://console.truelayer.com)'s Data API.
 
 1. Create a TrueLayer application. Add `https://<your app's address>/callback` as a redirect URI.
-2. Make an encryption key for the bank tokens:
-
-   ```bash
-   openssl rand -base64 32
-   ```
-
-3. Add three secrets to the Worker: `TL_CLIENT_ID`, `TL_CLIENT_SECRET` and `TOKEN_ENCRYPTION_KEY` (the key you just made). Keep a copy of the key somewhere safe. If it changes, you must reconnect your bank.
-4. In the app, open Expenditure, choose **Connect bank**, sign in, and match the accounts.
+2. Add three secrets to the Worker: `TL_CLIENT_ID`, `TL_CLIENT_SECRET` and `TOKEN_ENCRYPTION_KEY`. The first two come from TrueLayer. Ask Claude to generate the third and store it without showing it to you. If it is ever lost or changed, you must reconnect your bank.
+3. In the app, open Expenditure, choose **Connect bank**, sign in, and match the accounts.
 
 The bank's permission lasts 90 days; the app warns you before it runs out. Once a bank is connected, a sync runs every day at 06:00 UK time. If you set `ANTHROPIC_API_KEY`, new transactions are categorised as part of the sync.
 
-If a secret you add in the dashboard does not reach the app, set it with Wrangler instead: `npx wrangler secret put NAME`.
+If a secret you add in the dashboard does not reach the app, ask Claude to set it for you.
 
 ## Optional: limit what an AI assistant can reach
 
@@ -90,5 +70,5 @@ Cloudflare API tokens can be limited to named Workers, but D1 permissions apply 
 2. Give it read-only Worker roles, scoped to **Specified Workers** → `financial-planner`.
 3. Give it **no D1 permission**, and no edit role. A token that can deploy a Worker can bind any D1 database in the account to it.
 4. Cloudflare's MCP server (`https://mcp.cloudflare.com/mcp`) accepts the token as a bearer token. For account tokens it also needs Account Settings read.
-5. Disconnect any other Cloudflare login the assistant has, including `wrangler login`. Otherwise this limit does nothing.
+5. Disconnect any other Cloudflare login the assistant has. Otherwise this limit does nothing.
 6. Test it: listing D1 databases and reading a different Worker should both be refused.
