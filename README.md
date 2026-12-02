@@ -37,7 +37,8 @@ This key lets Claude set up your new Cloudflare account for you. It stops workin
 2. In the left-hand menu, click **API Tokens**, then **Create Token**.
 3. Lower down is a list called **Policies**, with ready-made templates such as "Edit zone DNS". Ignore those and click **Start from scratch** (it carries a black **Custom** label). A small menu appears with three choices: **Start with an Account policy**, **Start with a Zone policy** and **Start with a User policy**. Choose **Start with an Account policy**, because everything we need belongs to your account.
 4. Give the token a name such as `planner setup`.
-5. In the account policy, add each permission in the table below. For each one, pick the name, then set the level.
+5. You are now in a box titled **Edit Account policy**. At the top are two dropdowns, **Include** and **All accounts**. Leave them as they are: because this is a brand-new account that holds nothing else, "All accounts" means only your account.
+6. Below is a box called **Search for permission groups…**, and a list of categories (Developer Platform, Cloudflare One / Zero Trust, Account & Billing and so on). Click the search box and type the name of each permission in the table below, one at a time. When it appears, tick it and set its level (**Edit** or **Read**) as shown. You can also open a category with the arrow beside it and look inside: the Workers and D1 permissions are normally under **Developer Platform**, the two Access ones under **Cloudflare One / Zero Trust**, and Account Settings under **Account & Billing**.
 
    | Permission | Level |
    |---|---|
@@ -48,7 +49,7 @@ This key lets Claude set up your new Cloudflare account for you. It stops workin
    | Access: Organizations, Identity Providers, and Groups | Edit |
    | Account Settings | Read |
 
-6. In the same policy, set the account it applies to as your new account (choose **Include**, then pick it).
+   The number on the right of each category (for example 0/64) counts how many you have ticked there. When you have finished, the numbers should add up to 6 in total (Cloudflare may group some together, so a slightly different total is fine as long as all six are ticked). Do not click **Add new policy**: one policy is enough.
 7. Under **TTL**, set the end date to 7 days from today.
 8. Click **Continue to summary**, then **Create Token**.
 9. Cloudflare shows the key once. Click **Copy** and keep this page open until you have finished step 4. If you lose it, you can make another.
