@@ -4,17 +4,11 @@ A self-hosted household finance app that runs entirely on Cloudflare: one Worker
 
 **Status: early rebuild.** The Dashboard, Expenditure, Investments and Planning pages work, with categorisation, statement uploads and bank sync. Bank sync has been tested against a stand-in, not yet a real bank.
 
-## Set it up with Claude Code
+## Set it up with Claude Code on the web
 
-You need a GitHub account (and the `gh` command signed in) and Node 22.18 or newer. Open [Claude Code](https://claude.com/claude-code) in a new, empty folder and paste this:
+You make a private copy of this repository in your GitHub account, and Claude helps you create a new Cloudflare account (sign in with GitHub, so there is only one login), sets up the database, login and deploy, asks you about your household, and fills in your plan. Nothing is installed on your computer. Banking is optional: without it you answer a few questions about income and spending and the forecast runs on those. You give Claude temporary access to the new Cloudflare account through a token that you create and delete yourself. The steps Claude follows are in [docs/claude-setup/PLAYBOOK.md](docs/claude-setup/PLAYBOOK.md). The app is built for UK households.
 
-> Set up my own private copy of https://github.com/guyf/financial-planner for me. Start by reading the setup playbook at https://github.com/guyf/financial-planner/blob/main/docs/claude-setup/PLAYBOOK.md and follow it step by step. Ask me before you create anything.
-
-Claude makes a private copy of this repository in your GitHub account, helps you create a new Cloudflare account (sign in with GitHub, so there is only one login), sets up the database, login and deploy, asks you about your household, and fills in your plan. Banking is optional: without it you answer a few questions about income and spending and the forecast runs on those. You give Claude temporary access to the new Cloudflare account through a token that you create and delete yourself. The steps are in [docs/claude-setup/PLAYBOOK.md](docs/claude-setup/PLAYBOOK.md). The app is built for UK households.
-
-### Or from your browser, with nothing installed
-
-This uses [Claude Code on the web](https://claude.ai/code), which needs a paid Claude plan. It is less tested than the route above, and the buttons on screen may be worded a little differently from the names below. Allow about 30 minutes. You do the first four steps yourself, and Claude does the rest.
+This uses [Claude Code on the web](https://claude.ai/code), which needs a paid Claude plan. It is new and lightly tested, and the buttons on screen may be worded a little differently from the names below. Allow about 30 minutes. You do the first four steps yourself, and Claude does the rest.
 
 You will need a GitHub account and a Claude plan that includes Claude Code. Cloudflare is free to join, and the app runs on its paid Workers plan (about $5 a month), which Claude will tell you about before it matters.
 
@@ -85,17 +79,6 @@ This key lets Claude set up your new Cloudflare account for you. It stops workin
 
 1. In Cloudflare, go to My Profile, then API Tokens, and delete `planner setup`.
 2. In claude.ai/code, open the `planner setup` environment and delete the `CLOUDFLARE_API_TOKEN` line, or delete the whole environment.
-
-## Run it locally
-
-```bash
-npm install
-cp .dev.vars.example .dev.vars
-npm run db:migrate:local
-npm run dev
-```
-
-`npm run check` runs the type check, lint and tests. To keep the local database outside the repository, for example when it holds real data, set `PLANNER_LOCAL_STATE` to a folder.
 
 ## Deploy your own
 
