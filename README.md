@@ -2,8 +2,6 @@
 
 A self-hosted household finance app that runs entirely on Cloudflare: one Worker, one D1 database, and Cloudflare Access for login.
 
-**Status: early rebuild.** The Dashboard, Expenditure, Investments and Planning pages work, with categorisation, statement uploads and bank sync. Bank sync has been tested against a stand-in, not yet a real bank.
-
 ## Set it up with Claude Code on the web
 
 You make your own copy of this repository in your GitHub account (we recommend a private one), and Claude helps you create a new Cloudflare account (sign in with GitHub, so there is only one login), sets up the database, login and deploy, asks you about your household, and fills in your plan. Nothing is installed on your computer. Banking is optional: without it you answer a few questions about income and spending and the forecast runs on those. You give Claude temporary access to the new Cloudflare account through a token that you create and delete yourself. The steps Claude follows are in [docs/claude-setup/PLAYBOOK.md](docs/claude-setup/PLAYBOOK.md). The app is built for UK households.
