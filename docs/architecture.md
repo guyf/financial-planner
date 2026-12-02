@@ -21,7 +21,7 @@ One Cloudflare Worker, `financial-planner`, with one D1 database.
 | `src/core` | Pure domain logic: forecast, spending and investments. See [calculations](calculations.md). It may not import the other folders |
 | `src/db` | Database queries |
 | `shared` | API contracts used by both the UI and the Worker |
-| `tools` | Run by hand, never deployed: [export and import](importing.md) |
+| `tools` | Scripts Claude runs during setup, never deployed. `tools/setup` turns your interview answers into your starting data |
 | `migrations` | D1 schema |
 
 ## Design rules
