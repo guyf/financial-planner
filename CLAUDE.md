@@ -7,7 +7,7 @@ Household finance app: one Cloudflare Worker plus D1. See `docs/architecture.md`
 Run `git remote get-url origin`.
 
 - **Origin is `guyf/financial-planner`**: this is the template itself. Follow "Maintaining the template" below.
-- **Anything else**: this is someone's own private copy.
+- **Anything else**: this is someone's own copy, set up through Claude Code on the web.
   - If the file `.setup-complete` does not exist in the repository root, setup is not finished: read `docs/claude-setup/PLAYBOOK.md` and follow it. That includes when a person has just pasted this repository's address and asked you to set it up.
   - Once it exists, follow "Running your own copy" below.
 
@@ -15,8 +15,8 @@ Run `git remote get-url origin`.
 
 - The repository is normally private, but they may have chosen public. Either way keep it free of secrets and of real financial data: their answers live in `.planner/` (ignored) and in their D1 database. If it is public, check `git diff --cached` before every commit, and keep commit messages free of names, amounts and household details.
 - A push to `main` deploys, if they connected Workers Builds. Run `npm run check` and `npm run scan` first, and ask before pushing.
-- If the Worker's deploy command is `npm run deploy:ci`, the build applies new D1 migrations before it deploys. Otherwise they must run `npm run db:migrate` before an update that adds one reaches `main`. Either way, migrations must keep working with the code already deployed, and `EXPECTED_MIGRATION` in `src/db/schema-version.ts` must match the newest file.
-- Never ask for a password, token or key in chat. Secrets go in with `wrangler secret put`, from a hidden prompt or a file only they can read.
+- If the Worker's deploy command is `npm run deploy:ci`, the build applies new D1 migrations before it deploys. Otherwise apply it yourself, before that update reaches `main`, in a session where the person has given you a short-lived Cloudflare token as `CLOUDFLARE_API_TOKEN` (`npx wrangler d1 migrations apply DB --remote`). Either way, migrations must keep working with the code already deployed, and `EXPECTED_MIGRATION` in `src/db/schema-version.ts` must match the newest file.
+- Never ask for a password, token or key in chat. Secrets go in with `npx wrangler secret put`, piped from an environment variable that the person set in their own private cloud environment, never printed.
 - Calculations stay in `src/core`. Money is integer pence. Household specifics are D1 data, not code.
 
 ## Maintaining the template
