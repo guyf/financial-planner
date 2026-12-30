@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { TransactionView } from '../../../../shared/api.ts'
-import { parseCsv } from '../../../core/categorise/amazonCsv.ts'
+import { pastedParts } from '../../../core/spend/pastedParts.ts'
 import { useSplit } from '../../lib/api.ts'
 import { CategorySelect } from './CategorySelect.tsx'
 import { money, type Lookups } from './lookups.ts'
@@ -9,13 +9,8 @@ interface Part { key: number; description: string; amount: string; categoryId: s
 let nextKey = 0
 const part = (description = '', amount = ''): Part => ({ key: nextKey++, description, amount, categoryId: '' })
 
-/** "Description, amount" on each line, as copied from a spreadsheet. */
 function pasted(text: string): Part[] {
-  const lines = text.replaceAll('\t', ',').trim()
-  return parseCsv(`description,amount\n${lines}`).flatMap((row) => {
-    const amount = Math.abs(Number(row.amount?.replace(/[£,\s]/g, '')))
-    return row.description && amount ? [part(row.description.trim(), amount.toFixed(2))] : []
-  })
+  return pastedParts(text).map((p) => part(p.description, (p.amountPence / 100).toFixed(2)))
 }
 
 export function SplitDialog({ data, tx, onClose }: { data: Lookups; tx: TransactionView; onClose: () => void }) {
@@ -56,7 +51,7 @@ export function SplitDialog({ data, tx, onClose }: { data: Lookups; tx: Transact
       <button type="button" className="mt-2 text-xs font-medium text-indigo-600" onClick={() => setParts((all) => [...all, part()])}>Add a part</button>
       <details className="mt-2 text-xs text-gray-500">
         <summary className="cursor-pointer">Paste a list</summary>
-        <textarea aria-label="Paste description and amount on each line" rows={3} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="Garden gloves, 8.99" className="mt-1 w-full rounded border border-gray-200 p-2" />
+        <textarea aria-label="Paste description and amount on each line" rows={3} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="Garden gloves, 8.99 (comma or tab between them)" className="mt-1 w-full rounded border border-gray-200 p-2" />
         <button type="button" className="font-medium text-indigo-600" onClick={() => { const found = pasted(paste); if (found.length) { setParts(found); setPaste('') } }}>Use this list</button>
       </details>
       <p className={`mt-3 text-xs ${total === original ? 'text-gray-500' : 'text-amber-700'}`}>
