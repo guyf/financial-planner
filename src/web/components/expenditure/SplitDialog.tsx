@@ -62,9 +62,9 @@ export function SplitDialog({ data, tx, onClose }: { data: Lookups; tx: Transact
       <button type="button" className="mt-2 text-xs font-medium text-indigo-600" onClick={() => setParts((all) => [...all, part()])}>Add a part</button>
       <details className="mt-2 text-xs text-gray-500">
         <summary className="cursor-pointer">Paste a list</summary>
-        <textarea aria-label="Paste description and amount on each line" rows={3} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="Garden gloves, 8.99 (comma or tab between them)" className="mt-1 w-full rounded border border-gray-200 p-2" />
+        <textarea aria-label="Paste date, amount and description on each line" rows={3} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="28/12/2026, 8.99, Garden gloves" className="mt-1 w-full rounded border border-gray-200 p-2" />
         <button type="button" className="font-medium text-indigo-600" onClick={useList}>Use this list</button>
-        {skipped > 0 && <p role="alert" className="mt-1 text-amber-700">{skipped === 1 ? '1 line was' : `${skipped} lines were`} not read. Each line needs a description and then an amount.</p>}
+        {skipped > 0 && <p role="alert" className="mt-1 text-amber-700">{skipped === 1 ? '1 line was' : `${skipped} lines were`} not read. Each line should be a date, an amount and a description.</p>}
       </details>
       <p className={`mt-3 text-xs ${total === original ? 'text-gray-500' : 'text-amber-700'}`}>
         Parts total {money(total)}{total !== original && `, which differs from the original by ${money(Math.abs(original - total))}`}.

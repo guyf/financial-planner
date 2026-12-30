@@ -1,5 +1,6 @@
-// Reads a pasted list of split parts: a description and an amount on each line,
-// separated by a tab (from a spreadsheet) or a comma (typed or CSV).
+// Reads a pasted list of split parts. Each line is a date, an amount and a description,
+// separated by tabs, commas or spaces. The date is not used: parts keep the original's date.
+// Lines without a date are still read, as a description and an amount.
 
 export interface PastedPart { description: string; amountPence: number }
 
@@ -24,7 +25,14 @@ function fromCells(cells: string[]): [string, string] | null {
   return [others.join(' '), cells[at]!]
 }
 
+// 28/12/2026, 28-12-26, 2026-12-28, 28 Dec 2026 or 28-Dec.
+const DATE = String.raw`"?(?:\d{4}-\d{2}-\d{2}|\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?|\d{1,2}[ -][A-Za-z]{3,9}(?:[ -](?:\d{4}|\d{2}(?![.,\d])))?)"?`
+const SEPARATOR = String.raw`(?:\s*[,\t]\s*|\s+)`
+const DATE_FIRST = new RegExp(String.raw`^${DATE}${SEPARATOR}("?-?\s*£?\s*-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?"?)${SEPARATOR}(.+)$`)
+
 function fields(line: string): [string, string] | null {
+  const dated = DATE_FIRST.exec(line)
+  if (dated) return [unquote(dated[2]!.replace(/[,\s]+$/, '').replaceAll('\t', ' ')), unquote(dated[1]!)]
   if (line.includes('\t')) return fromCells(line.split('\t').map(unquote).filter(Boolean))
   const trimmed = line.replace(/[,\s]+$/, '')
   const match = TRAILING_AMOUNT.exec(trimmed)
