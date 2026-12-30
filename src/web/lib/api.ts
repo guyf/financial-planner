@@ -119,6 +119,7 @@ export const useSetCategory = () =>
   )
 export const useSplit = () =>
   useChange(({ id, parts }: { id: string } & SplitInput) => request('POST', `/transactions/${id}/split`, { parts }), SPENDING)
+export const useUnsplit = () => useChange((id: string) => request('DELETE', `/transactions/${id}/split`), SPENDING)
 export const useAddCategory = () =>
   useChange((input: { typeCode: string; label: string }) => request('POST', '/categories', input), SPENDING)
 export const useDeleteCategory = () =>

@@ -175,6 +175,36 @@ export async function split(db: D1Database, id: string, parts: SplitInput['parts
   return results.at(-1)!.meta.changes > 0
 }
 
+/**
+ * Deletes the parts of a split, and any parts split from those, so the original
+ * counts as spending again. Returns false if it does not exist or is not split.
+ * What was learned from categorising a part is kept: it is about the
+ * description, not the row.
+ */
+export async function unsplit(db: D1Database, id: string): Promise<boolean> {
+  const remove = db
+    .prepare(
+      `with recursive parts (id) as (
+         select c.id from transactions c join transactions p on p.id = c.split_from_id
+         where p.id = ?1 and p.is_split_parent = 1
+         union
+         select t.id from transactions t join parts on t.split_from_id = parts.id
+       )
+       delete from transactions where id in (select id from parts) and id <> ?1`,
+    )
+    .bind(id)
+  // Splitting cleared the review flag. Suggestions that were never acted on show it had been set.
+  const restore = db
+    .prepare(
+      `update transactions set is_split_parent = 0, updated_at = ?1,
+         needs_review = category_confirmed = 0 and llm_suggestions is not null
+       where id = ?2 and is_split_parent = 1`,
+    )
+    .bind(now(), id)
+  const results = await db.batch([remove, restore])
+  return results[1]!.meta.changes > 0
+}
+
 // ── Categories and accounts ────────────────────────────────────────────────────
 
 export async function addCategory(db: D1Database, typeCode: string, label: string): Promise<'added' | 'exists' | 'no-type'> {

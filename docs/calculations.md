@@ -29,7 +29,7 @@ Pensions, children, draw years and allowances are household data. Six scenarios 
 Money is whole pence.
 
 - Credits reduce spending. Categories marked as excluded are left out of totals.
-- A split keeps the bank's original row and adds a row per part. Spending counts the parts; balances count the original.
+- A split keeps the bank's original row and adds a row per part. Spending counts the parts; balances count the original. Unsplitting deletes the parts, so the original counts in spending again.
 - Year to date covers complete months only. January counts as one month.
 - The top categories include the current part month, but their monthly average divides by complete months only. This overstates the average, and is due to be changed.
 

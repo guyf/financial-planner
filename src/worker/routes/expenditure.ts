@@ -34,6 +34,10 @@ export function expenditureRoutes(today: () => string, classifiers: (env: AppEnv
       const done = await db_.split(c.env.DB, c.req.param('id'), parts)
       return done ? c.body(null, 204) : c.json({ error: 'This transaction does not exist or is already split' }, 422)
     })
+    .delete('/transactions/:id/split', async (c) => {
+      const done = await db_.unsplit(c.env.DB, c.req.param('id'))
+      return done ? c.body(null, 204) : c.json({ error: 'This transaction does not exist or is not split' }, 422)
+    })
     .post('/categories', async (c) => {
       const { typeCode, label } = await readBody(c.req, newCategorySchema)
       const result = await db_.addCategory(c.env.DB, typeCode, label)

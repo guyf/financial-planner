@@ -127,6 +127,74 @@ describe('splitting', () => {
   })
 })
 
+describe('unsplitting', () => {
+  const unsplit = (id: string) => call('DELETE', `/transactions/${id}/split`)
+  const splitInto = (id: string, parts: [string, number, string | null][]) =>
+    call('POST', `/transactions/${id}/split`, {
+      parts: parts.map(([description, amountPence, categoryId]) => ({ description, amountPence, categoryId })),
+    })
+  const figures = async () => {
+    const { totals, transactions } = await list('month=2030-01&account=everyday')
+    const { months, breakdown } = await get<ExpenditureResponse>('/expenditure')
+    const balances = Object.fromEntries(transactions.filter((t) => t.balancePence !== null).map((t) => [t.id, t.balancePence]))
+    return { totals, months, breakdown, balances }
+  }
+  const partsOf = async (id: string) => (await list()).transactions.filter((t) => t.splitFromId === id)
+
+  it('counts the original again, leaving balances and other splits as they were', async () => {
+    await insert('x1', 'HARDWARE', -4_000, 'food')
+    const before = await figures()
+    // The parts deliberately do not add up, so that the totals show which rows were counted.
+    await splitInto('x1', [['Paint', -1_000, 'tax'], ['Brushes', -500, 'other']])
+    const during = await figures()
+    expect(during.totals.debitsPence).toBe(before.totals.debitsPence - 2_500)
+    expect(during.balances).toEqual(before.balances)
+
+    expect((await unsplit('x1')).status).toBe(204)
+    expect(await figures()).toEqual(before)
+    expect(await find('x1')).toMatchObject({ isSplitParent: false, categoryId: 'food', needsReview: false })
+    expect(await partsOf('x1')).toEqual([])
+    expect(await partsOf('whole')).toHaveLength(1)
+  })
+
+  it('deletes parts of parts, and keeps what was learned from them', async () => {
+    await insert('x2', 'DEPARTMENT STORE', -5_000, 'food')
+    await splitInto('x2', [['Gift bundle', -5_000, null]])
+    const [bundle] = await partsOf('x2')
+    await splitInto(bundle!.id, [['Candle', -2_000, null]])
+    const [candle] = await partsOf(bundle!.id)
+    await call('PATCH', `/transactions/${candle!.id}/category`, { categoryId: 'other' })
+
+    expect((await unsplit('x2')).status).toBe(204)
+    const ids = (await list()).transactions.map((t) => t.id)
+    expect(ids).not.toContain(bundle!.id)
+    expect(ids).not.toContain(candle!.id)
+    const learned = await env.DB.prepare("select category_id from category_examples where merchant_name = 'Candle'").first()
+    expect(learned).toEqual({ category_id: 'other' })
+  })
+
+  it('puts an original that was waiting for review back in the queue for it', async () => {
+    await insert('x3', 'MARKET', -900, 'food')
+    await env.DB.prepare(`update transactions set needs_review = 1, llm_suggestions = '[]' where id = 'x3'`).run()
+    await splitInto('x3', [['Fruit', -900, 'food']])
+    expect((await find('x3')).needsReview).toBe(false)
+    await unsplit('x3')
+    expect((await find('x3')).needsReview).toBe(true)
+  })
+
+  it('refuses a transaction that is not split, or does not exist', async () => {
+    expect((await unsplit('nope')).status).toBe(422)
+    await insert('x4', 'KIOSK', -300, 'food')
+    expect((await unsplit('x4')).status).toBe(422)
+    await splitInto('x4', [['Paper', -300, null]])
+    const [paper] = await partsOf('x4')
+    // A part cannot be removed on its own this way.
+    expect((await unsplit(paper!.id)).status).toBe(422)
+    const [first, second] = await Promise.all([unsplit('x4'), unsplit('x4')])
+    expect([first.status, second.status].sort()).toEqual([204, 422])
+  })
+})
+
 describe('categorising', () => {
   it('works through waiting rows, using what it learns', async () => {
     await insert('n1', 'NEW BAKER', -100)
