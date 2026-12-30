@@ -17,6 +17,7 @@ export function SplitDialog({ data, tx, onClose }: { data: Lookups; tx: Transact
   const dialog = useRef<HTMLDialogElement>(null)
   const [parts, setParts] = useState([part(), part()])
   const [paste, setPaste] = useState('')
+  const [skipped, setSkipped] = useState(0)
   const split = useSplit()
   useEffect(() => dialog.current?.showModal(), [])
 
@@ -26,6 +27,16 @@ export function SplitDialog({ data, tx, onClose }: { data: Lookups; tx: Transact
   const total = ready.reduce((sum, p) => sum + Math.round(Number(p.amount) * 100), 0)
   const original = Math.abs(tx.amountPence)
   const change = (key: number, changes: Partial<Part>) => setParts((all) => all.map((p) => (p.key === key ? { ...p, ...changes } : p)))
+
+  function useList() {
+    const found = pasted(paste)
+    const lines = paste.split('\n').filter((line) => line.trim()).length
+    setSkipped(lines - found.length)
+    // Keep the text when nothing could be read, so it can be corrected.
+    if (!found.length) return
+    setParts(found)
+    setPaste('')
+  }
 
   function save() {
     split.mutate(
@@ -52,7 +63,8 @@ export function SplitDialog({ data, tx, onClose }: { data: Lookups; tx: Transact
       <details className="mt-2 text-xs text-gray-500">
         <summary className="cursor-pointer">Paste a list</summary>
         <textarea aria-label="Paste description and amount on each line" rows={3} value={paste} onChange={(e) => setPaste(e.target.value)} placeholder="Garden gloves, 8.99 (comma or tab between them)" className="mt-1 w-full rounded border border-gray-200 p-2" />
-        <button type="button" className="font-medium text-indigo-600" onClick={() => { const found = pasted(paste); if (found.length) { setParts(found); setPaste('') } }}>Use this list</button>
+        <button type="button" className="font-medium text-indigo-600" onClick={useList}>Use this list</button>
+        {skipped > 0 && <p role="alert" className="mt-1 text-amber-700">{skipped === 1 ? '1 line was' : `${skipped} lines were`} not read. Each line needs a description and then an amount.</p>}
       </details>
       <p className={`mt-3 text-xs ${total === original ? 'text-gray-500' : 'text-amber-700'}`}>
         Parts total {money(total)}{total !== original && `, which differs from the original by ${money(Math.abs(original - total))}`}.

@@ -23,4 +23,12 @@ describe('pastedParts', () => {
   it('skips headings, blank lines and lines without an amount', () => {
     expect(pastedParts('Description,Amount\n\nJust words\nNothing, 0')).toEqual([])
   })
+
+  it('ignores columns after the amount', () => {
+    expect(pastedParts('Gloves\t8.99\tGarden\nSeeds, £3.50, Garden\n8.99\tPots')).toEqual([part('Gloves', 899), part('Seeds', 350), part('Pots', 899)])
+  })
+
+  it('reads a price after spaces', () => {
+    expect(pastedParts('Garden gloves   8.99\nShed £1,250\nSize 4')).toEqual([part('Garden gloves', 899), part('Shed', 125000)])
+  })
 })
